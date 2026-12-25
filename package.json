@@ -15,8 +15,11 @@
     "typecheck": "npm run typecheck -w apps/web",
     "lint": "eslint . --max-warnings 0",
     "test:public": "npm run test -w apps/web",
+    "test:e2e": "npm run test:e2e -w apps/web",
     "build:public": "npm run build -w apps/web",
-    "preview:public": "npm run preview -w apps/web"
+    "preview:public": "npm run preview -w apps/web",
+    "scan": "node scripts/scan.mjs",
+    "check:public": "npm run typecheck && npm run lint && npm run test:public && npm run build:public && npm run scan"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
