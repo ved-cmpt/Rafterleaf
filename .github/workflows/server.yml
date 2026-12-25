@@ -1,0 +1,100 @@
+name: server
+
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', 'data/**', '.github/workflows/server.yml']
+  pull_request:
+    paths: ['server/**', 'data/**', '.github/workflows/server.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: server
+
+env:
+  PGHOST: 127.0.0.1
+  PGPORT: '5436'
+  PGUSER: postgres
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.7
+          enable-cache: false
+      - run: uv sync --locked
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+      - run: uv run --no-sync mypy
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres: &postgres
+        image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: rafterleaf
+        ports: ['5436:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.7
+          enable-cache: false
+      - run: uv sync --locked
+      - name: Migrate and seed twice
+        run: |
+          uv run --no-sync alembic upgrade head
+          uv run --no-sync alembic check
+          uv run --no-sync python -m rafterleaf_api.seed
+          uv run --no-sync python -m rafterleaf_api.seed | tee second.txt
+          grep -q 'Rows changed: 0' second.txt
+      - run: uv run --no-sync pytest
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres: *postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.7
+          enable-cache: false
+      - run: uv sync --locked --no-dev
+      - run: docker build -f Dockerfile -t rafterleaf-api ..
+      - name: Run it with 512 MB and measure
+        run: |
+          docker run -d --name api --network host --memory 512m --memory-swap 512m \
+            -e PGHOST -e PGPORT -e PGUSER rafterleaf-api
+          for _ in $(seq 30); do curl -fs http://127.0.0.1:8020/health/ready && break; sleep 1; done
+          uv run --no-sync python load_test.py http://127.0.0.1:8020
+          test "$(docker exec api id -u)" = 10001
+          test -z "$(docker exec api find /app -name 'test_only*')"
+          peak=$(docker exec api cat /sys/fs/cgroup/memory.peak)
+          echo "Peak memory: $((peak / 1048576)) MB of 512 MB"
+          docker image inspect rafterleaf-api --format 'Image size: {{.Size}} bytes'
+          test "$peak" -lt 402653184
+      - if: always()
+        run: docker logs api
