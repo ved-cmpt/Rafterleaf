@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runId": "no-date-1044-51754396412-1",
+  "runId": "no-date-1044-51758649220-1",
   "caseId": "no-date-1044",
   "question": "When will the valve actuator for WO-1044 arrive?",
   "orderId": "WO-1044",
@@ -13,7 +13,7 @@
       ]
     },
     {
-      "text": "The required delivery date for the valve actuator is 2027-05-19.",
+      "text": "The valve actuator for WO-1044 is required to be delivered by 2027-05-19.",
       "sources": [
         "PO-319@v1:Deliveries:9"
       ]
@@ -22,14 +22,14 @@
   "missingFields": [
     "expected_delivery_date"
   ],
-  "followUpQuestion": "Is there a recorded expected delivery date for the valve actuator in PO-319@v1:Deliveries:9?",
+  "followUpQuestion": null,
   "steps": [
     {
       "n": 1,
       "kind": "model",
       "name": "choose_intent",
       "outcome": "ok",
-      "ms": 7833,
+      "ms": 6331,
       "sources": []
     },
     {
@@ -56,7 +56,7 @@
       "kind": "a2a",
       "name": "delivery_variance",
       "outcome": "ok",
-      "ms": 24,
+      "ms": 27,
       "sources": [
         "PO-319@v1:Deliveries:9"
       ]
@@ -66,7 +66,7 @@
       "kind": "model",
       "name": "write_answer",
       "outcome": "ok",
-      "ms": 50358,
+      "ms": 41243,
       "sources": [
         "PO-319@v1:Deliveries:9"
       ]
@@ -76,7 +76,7 @@
       "kind": "validation",
       "name": "check_answer",
       "outcome": "ok",
-      "ms": 0,
+      "ms": 1,
       "sources": []
     }
   ],
@@ -88,9 +88,9 @@
     "name": "all-minilm:22m",
     "digest": "sha256:1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef"
   },
-  "promptVersion": "v2",
-  "recordedAt": "2026-12-25T08:26:09Z",
-  "commit": "057c1d08646cb0cf816b8f031ac3de79aa11d17a",
-  "workflowRunUrl": "https://github.com/ved-cmpt/Rafterleaf/actions/runs/51754396412",
-  "durationMs": 58222
+  "promptVersion": "v1",
+  "recordedAt": "2026-12-25T08:59:20Z",
+  "commit": "0c23857e2c31478f0f049d2e3fca5774f94ebe9b",
+  "workflowRunUrl": "https://github.com/ved-cmpt/Rafterleaf/actions/runs/51758649220",
+  "durationMs": 47608
 }

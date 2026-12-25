@@ -1,25 +1,25 @@
 {
   "schemaVersion": 1,
-  "runId": "conflict-1048-51754396412-1",
+  "runId": "conflict-1048-51758649220-1",
   "caseId": "conflict-1048",
   "question": "Where should the spare seal kits for WO-1048 be stored?",
   "orderId": "WO-1048",
   "status": "conflict",
   "claims": [
     {
-      "text": "Revision 1 of the document 'Spare parts storage' states that spare seal kits should be kept in the tool crib.",
+      "text": "Revision 1 of the Spare parts storage document states that spare seal kits should be kept in the tool crib.",
       "sources": [
         "ST-09@1:p1:c2"
       ]
     },
     {
-      "text": "Revision 2 of the document 'Spare parts storage' states that spare seal kits should be kept in the Zone B cabinet.",
+      "text": "Revision 2 of the Spare parts storage document states that spare seal kits should be kept in the Zone B cabinet.",
       "sources": [
         "ST-09@2:p1:c2"
       ]
     },
     {
-      "text": "The two revisions of the document 'Spare parts storage' conflict because they specify different storage locations for spare seal kits, and a person must decide which to follow.",
+      "text": "There is a conflict between Revision 1 and Revision 2 of the Spare parts storage document, as they provide different storage locations for spare seal kits, and a person must decide which to follow.",
       "sources": [
         "ST-09@1:p1:c2",
         "ST-09@2:p1:c2"
@@ -27,14 +27,14 @@
     }
   ],
   "missingFields": [],
-  "followUpQuestion": "Which revision of ST-09 is intended to be applied for WO-1048?",
+  "followUpQuestion": "Which revision of the Spare parts storage document should be followed for WO-1048?",
   "steps": [
     {
       "n": 1,
       "kind": "model",
       "name": "choose_intent",
       "outcome": "ok",
-      "ms": 6394,
+      "ms": 5387,
       "sources": []
     },
     {
@@ -72,7 +72,7 @@
       "kind": "model",
       "name": "write_answer",
       "outcome": "ok",
-      "ms": 55959,
+      "ms": 53560,
       "sources": [
         "ST-09@1:p1:c2",
         "ST-09@2:p1:c2"
@@ -95,9 +95,9 @@
     "name": "all-minilm:22m",
     "digest": "sha256:1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef"
   },
-  "promptVersion": "v2",
-  "recordedAt": "2026-12-25T08:25:11Z",
-  "commit": "057c1d08646cb0cf816b8f031ac3de79aa11d17a",
-  "workflowRunUrl": "https://github.com/ved-cmpt/Rafterleaf/actions/runs/51754396412",
-  "durationMs": 62363
+  "promptVersion": "v1",
+  "recordedAt": "2026-12-25T08:58:32Z",
+  "commit": "0c23857e2c31478f0f049d2e3fca5774f94ebe9b",
+  "workflowRunUrl": "https://github.com/ved-cmpt/Rafterleaf/actions/runs/51758649220",
+  "durationMs": 58958
 }

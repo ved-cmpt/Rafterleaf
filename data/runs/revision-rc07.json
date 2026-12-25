@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runId": "revision-rc07-51754396412-1",
+  "runId": "revision-rc07-51758649220-1",
   "caseId": "revision-rc07",
   "question": "What must a delivery follow-up include?",
   "orderId": null,
@@ -13,7 +13,7 @@
       ]
     },
     {
-      "text": "Revision 2 of the Receiving procedure was superseded by revision 3, which took effect later.",
+      "text": "Revision 2 of the Receiving procedure was superseded by revision 3, which took effect later, and therefore is not used.",
       "sources": [
         "RC-07@2:p2:c4"
       ]
@@ -27,7 +27,7 @@
       "kind": "model",
       "name": "choose_intent",
       "outcome": "ok",
-      "ms": 5948,
+      "ms": 4953,
       "sources": []
     },
     {
@@ -43,7 +43,7 @@
       "kind": "mcp",
       "name": "documents.search",
       "outcome": "ok",
-      "ms": 52,
+      "ms": 48,
       "sources": [
         "RC-07@3:p2:c4",
         "RC-07@3:p2:c3"
@@ -64,14 +64,32 @@
       "kind": "model",
       "name": "write_answer",
       "outcome": "ok",
-      "ms": 47445,
+      "ms": 30873,
+      "sources": [
+        "RC-07@3:p2:c4"
+      ]
+    },
+    {
+      "n": 6,
+      "kind": "validation",
+      "name": "check_answer",
+      "outcome": "failed",
+      "ms": 0,
+      "sources": []
+    },
+    {
+      "n": 7,
+      "kind": "model",
+      "name": "write_answer",
+      "outcome": "ok",
+      "ms": 28160,
       "sources": [
         "RC-07@3:p2:c4",
         "RC-07@2:p2:c4"
       ]
     },
     {
-      "n": 6,
+      "n": 8,
       "kind": "validation",
       "name": "check_answer",
       "outcome": "ok",
@@ -87,9 +105,9 @@
     "name": "all-minilm:22m",
     "digest": "sha256:1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef"
   },
-  "promptVersion": "v2",
-  "recordedAt": "2026-12-25T08:24:08Z",
-  "commit": "057c1d08646cb0cf816b8f031ac3de79aa11d17a",
-  "workflowRunUrl": "https://github.com/ved-cmpt/Rafterleaf/actions/runs/51754396412",
-  "durationMs": 53452
+  "promptVersion": "v1",
+  "recordedAt": "2026-12-25T08:57:33Z",
+  "commit": "0c23857e2c31478f0f049d2e3fca5774f94ebe9b",
+  "workflowRunUrl": "https://github.com/ved-cmpt/Rafterleaf/actions/runs/51758649220",
+  "durationMs": 64041
 }

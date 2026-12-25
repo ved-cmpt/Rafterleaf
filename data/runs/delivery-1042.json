@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "runId": "delivery-1042-51754396412-1",
+  "runId": "delivery-1042-51758649220-1",
   "caseId": "delivery-1042",
   "question": "What is holding up WO-1042?",
   "orderId": "WO-1042",
   "status": "needs_input",
   "claims": [
     {
-      "text": "The required delivery date for the pump seal kit is 2027-05-17, the expected delivery date is 2027-05-21, and the difference is 4 calendar days.",
+      "text": "The pump seal kit was required by 2027-05-17, expected by 2027-05-21, and the difference is 4 calendar days.",
       "sources": [
         "PO-318@v1:Deliveries:8"
       ]
     },
     {
-      "text": "No receipt for the pump seal kit has been recorded.",
+      "text": "No receipt has been recorded for the pump seal kit delivery.",
       "sources": [
         "PO-318@v1:Deliveries:8"
       ]
@@ -28,14 +28,14 @@
   "missingFields": [
     "equipment_tag"
   ],
-  "followUpQuestion": "What is the equipment tag for the pump seal in WO-1042?",
+  "followUpQuestion": "What is the equipment tag for the pump seal kit in WO-1042?",
   "steps": [
     {
       "n": 1,
       "kind": "model",
       "name": "choose_intent",
       "outcome": "ok",
-      "ms": 11261,
+      "ms": 10063,
       "sources": []
     },
     {
@@ -72,7 +72,7 @@
       "kind": "mcp",
       "name": "documents.search",
       "outcome": "ok",
-      "ms": 72,
+      "ms": 70,
       "sources": [
         "RC-07@3:p2:c4"
       ]
@@ -82,7 +82,7 @@
       "kind": "mcp",
       "name": "assets.list_for_zone",
       "outcome": "ok",
-      "ms": 4,
+      "ms": 3,
       "sources": [
         "P-204@v1:Assets:5",
         "P-205@v1:Assets:6"
@@ -93,7 +93,7 @@
       "kind": "model",
       "name": "write_answer",
       "outcome": "ok",
-      "ms": 65329,
+      "ms": 60717,
       "sources": [
         "PO-318@v1:Deliveries:8",
         "RC-07@3:p2:c4"
@@ -116,9 +116,9 @@
     "name": "all-minilm:22m",
     "digest": "sha256:1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef"
   },
-  "promptVersion": "v2",
-  "recordedAt": "2026-12-25T08:23:15Z",
-  "commit": "057c1d08646cb0cf816b8f031ac3de79aa11d17a",
-  "workflowRunUrl": "https://github.com/ved-cmpt/Rafterleaf/actions/runs/51754396412",
-  "durationMs": 76710
+  "promptVersion": "v1",
+  "recordedAt": "2026-12-25T08:56:29Z",
+  "commit": "0c23857e2c31478f0f049d2e3fca5774f94ebe9b",
+  "workflowRunUrl": "https://github.com/ved-cmpt/Rafterleaf/actions/runs/51758649220",
+  "durationMs": 70897
 }
