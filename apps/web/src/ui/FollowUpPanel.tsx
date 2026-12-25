@@ -3,11 +3,11 @@ import { Link, useNavigate } from 'react-router';
 import { PEOPLE, PROJECT } from '../data/seed';
 import { assetKey } from '../domain/evidence';
 import { assetsInZone, type Finding } from '../domain/findings';
-import { latestVersion, MAX_TEXT, missingFields, type FollowUp } from '../domain/workflow';
+import { latestVersion, MAX_TEXT, missingFields, recordChanges, type FollowUp } from '../domain/workflow';
 import { Citation } from './Citation';
 import { useDemo } from './demo';
 import type { OpenSource } from './Investigation';
-import { Fields, VersionSheet } from './VersionSheet';
+import { Changes, Fields, RecordChanges, VersionSheet } from './VersionSheet';
 
 interface Props {
   finding: Finding;
@@ -60,6 +60,8 @@ function DraftForm({ followUp, ...props }: Props & { followUp: FollowUp }) {
   const { order, delivery, summary } = props.finding;
   const missing = missingFields(followUp);
   const asking = !followUp.equipmentTag || changing;
+  const previous = latestVersion(followUp);
+  const outdated = previous !== null && recordChanges(previous, state.dateChanged).length > 0;
 
   return (
     <>
@@ -71,6 +73,12 @@ function DraftForm({ followUp, ...props }: Props & { followUp: FollowUp }) {
             requestAnimationFrame(() => submitRef.current?.focus());
           }}
         />
+      )}
+      {previous && outdated && (
+        <>
+          <RecordChanges version={previous} dateChanged={state.dateChanged} />
+          <p>Check that the request matches the new date before you submit it.</p>
+        </>
       )}
       <Fields
         rows={[
@@ -101,6 +109,12 @@ function DraftForm({ followUp, ...props }: Props & { followUp: FollowUp }) {
         value={followUp.request}
         onChange={(e) => act({ type: 'edit_request', orderId: order.id, request: e.target.value })}
       />
+      {previous && (
+        <Changes
+          before={previous}
+          after={{ number: previous.number + 1, equipmentTag: followUp.equipmentTag ?? '', issue: summary, request: followUp.request }}
+        />
+      )}
       {state.error && <p className="flag red" role="alert">{state.error}</p>}
       <div className="actions">
         <button
@@ -157,6 +171,8 @@ export function FollowUpPanel(props: Props) {
         {phase === 'editing' && `Follow-up draft, version ${(followUp?.versions.length ?? 0) + 1}`}
         {phase === 'submitted' && `Version ${version?.number} is waiting for ${supervisor.name}`}
         {phase === 'returned' && `${supervisor.name} returned version ${version?.number}`}
+        {phase === 'outdated' && `Version ${version?.number} is out of date`}
+        {phase === 'unconfirmed' && `Version ${version?.number} is approved, but the save is not confirmed`}
         {phase === 'approved' && `${supervisor.name} approved version ${version?.number}`}
       </h2>
 
@@ -185,9 +201,16 @@ export function FollowUpPanel(props: Props) {
               was authorized.
             </p>
           )}
+          {phase === 'outdated' && (
+            <>
+              <p>It could not be approved, because a record it relies on changed. Prepare a new version from the current row.</p>
+              <RecordChanges version={version} dateChanged={state.dateChanged} />
+            </>
+          )}
+          {phase === 'unconfirmed' && <p>{supervisor.name} has to retry the save on the review page.</p>}
           <VersionSheet orderId={order.id} version={version} />
           <div className="actions">
-            {phase === 'submitted' && (
+            {(phase === 'submitted' || phase === 'unconfirmed') && (
               <button
                 type="button"
                 className="btn primary"
@@ -200,13 +223,13 @@ export function FollowUpPanel(props: Props) {
               </button>
             )}
             {phase === 'approved' && <Link className="btn primary" to="/history">See the history</Link>}
-            {phase === 'returned' && isCoordinator && (
+            {(phase === 'returned' || phase === 'outdated') && isCoordinator && (
               <button type="button" className="btn primary" onClick={() => act({ type: 'revise', orderId: order.id })}>
                 Prepare version {version.number + 1}
               </button>
             )}
           </div>
-          {phase === 'returned' && toCoordinator}
+          {(phase === 'returned' || phase === 'outdated') && toCoordinator}
         </>
       )}
     </section>

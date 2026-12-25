@@ -1,17 +1,25 @@
 import { Link, useParams } from 'react-router';
+import { casePath, CASES } from '../domain/cases';
 import { formatDate } from '../domain/dates';
 import { findingFor, findOrder } from '../domain/findings';
+import { currentDeliveries } from '../domain/records';
+import { useDemo } from '../ui/demo';
 import { FollowUpPanel } from '../ui/FollowUpPanel';
-import { Answer, findingSources, leadSource, WithEvidence } from '../ui/Investigation';
+import { Answer, findingHeading, findingSources, leadSource, WithEvidence } from '../ui/Investigation';
 import { STATUS_LABEL } from '../ui/labels';
 import { Page } from '../ui/Page';
 import { NotFound } from './NotFound';
 
 export function Order() {
   const { id } = useParams();
+  const { state } = useDemo();
   const order = findOrder(id);
   if (!order) return <NotFound />;
-  const finding = findingFor(order);
+  const finding = findingFor(order, currentDeliveries(state.dateChanged));
+  const guided = CASES.find((c) => c.orderId === order.id);
+  const isCasePage = guided && casePath(guided) === `/orders/${order.id}`;
+  // The tag question is settled once someone confirms a tag in the follow-up.
+  const status = isCasePage && state.followUps[order.id]?.equipmentTag ? 'answered' : guided?.status;
 
   return (
     <Page
@@ -21,13 +29,23 @@ export function Order() {
         <>
           {STATUS_LABEL[order.status]}. Zone {order.zone}. Planned for {formatDate(order.planned)}.{' '}
           <Link to="/orders">All work orders</Link>
+          {guided && !isCasePage && <span className="case-link">Guided case: <Link to={casePath(guided)}>{guided.question}</Link></span>}
         </>
       }
     >
       <WithEvidence
         sources={findingSources(finding)}
         initial={leadSource(finding)}
-        main={(open, selected) => <Answer finding={finding} open={open} selected={selected} />}
+        main={(open, selected) => (
+          <Answer
+            heading={findingHeading(finding)}
+            status={isCasePage ? status : undefined}
+            claims={finding.claims}
+            limits={finding.limits}
+            open={open}
+            selected={selected}
+          />
+        )}
         extra={
           finding.canFollowUp
             ? (open, selected) => <FollowUpPanel finding={finding} open={open} selected={selected} />

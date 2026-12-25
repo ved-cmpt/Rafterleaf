@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { Finding } from '../domain/findings';
+import type { CaseStatus } from '../domain/cases';
+import type { Claim, Finding } from '../domain/findings';
 import type { SourceKey } from '../domain/evidence';
 import { Citation } from './Citation';
 import { EvidencePanel } from './EvidencePanel';
+import { CASE_STATUS_LABEL } from './labels';
 
 export type OpenSource = (key: SourceKey, from: HTMLElement) => void;
 
@@ -48,17 +50,30 @@ export function WithEvidence({ sources, initial, level, main, extra }: {
   );
 }
 
-export function Answer({ finding, open, selected, level: Heading = 'h2' }: {
-  finding: Finding;
+export function Answer({ heading, status, claims, claimsTitle, limits, limitsTitle, children, open, selected, level: Heading = 'h2' }: {
+  heading: string;
+  status?: CaseStatus;
+  claims: Claim[];
+  claimsTitle?: string;
+  limits: string[];
+  limitsTitle?: string;
+  /** Shown between the claims and the limits. */
+  children?: ReactNode;
   open: OpenSource;
   selected: SourceKey;
   level?: 'h2' | 'h3';
 }) {
   return (
     <section className="answer">
-      <Heading>{finding.canFollowUp ? `What is holding up ${finding.order.id}?` : `What do the records show for ${finding.order.id}?`}</Heading>
+      {status && (
+        <p className="status">
+          Status: <span className={status === 'answered' ? 'flag green' : 'flag amber'}>{CASE_STATUS_LABEL[status]}</span>
+        </p>
+      )}
+      <Heading>{heading}</Heading>
+      {claimsTitle && <h3>{claimsTitle}</h3>}
       <ul className="claims">
-        {finding.claims.map((claim) => (
+        {claims.map((claim) => (
           <li key={claim.text}>
             <p>{claim.text}</p>
             <p className="cites">
@@ -67,17 +82,22 @@ export function Answer({ finding, open, selected, level: Heading = 'h2' }: {
           </li>
         ))}
       </ul>
-      {finding.limits.length > 0 && (
+      {children}
+      {limits.length > 0 && (
         <div className="limits">
-          <p>The records do not show:</p>
-          <ul>{finding.limits.map((limit) => <li key={limit}>{limit}</li>)}</ul>
+          {limitsTitle ? <h3>{limitsTitle}</h3> : <p>The records do not show:</p>}
+          <ul>{limits.map((limit) => <li key={limit}>{limit}</li>)}</ul>
         </div>
       )}
     </section>
   );
 }
 
-export const findingSources = (finding: Finding) => [...new Set(finding.claims.flatMap((c) => c.sources))];
+export const findingHeading = ({ canFollowUp, order }: Finding) =>
+  canFollowUp ? `What is holding up ${order.id}?` : `What do the records show for ${order.id}?`;
+
+export const claimSources = (claims: Claim[]) => [...new Set(claims.flatMap((c) => c.sources))];
+export const findingSources = (finding: Finding) => claimSources(finding.claims);
 
 /** The most useful source to show first: the delivery or document behind the finding. */
 export const leadSource = (finding: Finding): SourceKey => {
