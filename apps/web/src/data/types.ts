@@ -22,6 +22,8 @@ export interface Delivery {
   required: IsoDate;
   expected: IsoDate | null;
   received: IsoDate | null;
+  /** Record version in the source key. Seed rows are version 1. */
+  version?: number;
 }
 
 export interface Asset {
@@ -47,7 +49,7 @@ export interface DocumentRevision {
   documentId: string;
   title: string;
   revision: number;
-  approval: 'approved' | 'draft';
+  approval: 'approved' | 'draft' | 'withdrawn';
   effective: IsoDate | null;
   pages: number;
   clauses: Clause[];
@@ -56,5 +58,5 @@ export interface DocumentRevision {
 export interface Person {
   id: string;
   name: string;
-  role: 'coordinator' | 'supervisor';
+  role: 'coordinator' | 'supervisor' | 'auditor';
 }
