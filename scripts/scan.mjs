@@ -1,4 +1,4 @@
-// Fails when tracked files or the production build contain secrets, private paths or stray URLs.
+// Fails when tracked files or the production build contain secrets, private paths, stray URLs or test-only data.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,6 +15,9 @@ const SECRETS = [
   [/[\w.+-]+@(gmail|outlook|hotmail|yahoo|icloud)\.com/i, 'personal email address'],
 ];
 const LOCAL = [[/\b(127\.0\.0\.1|0\.0\.0\.0|localhost:\d+|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)\b/, 'local address']];
+
+// Marks every record in the test-only data, which must never reach the site.
+const TEST_ONLY = [[/PY-ONLY/, 'test-only data']];
 
 // URLs that libraries carry as identifiers or in error text. The site never requests them.
 const KNOWN_URLS = [
@@ -47,7 +50,7 @@ for (const entry of built) {
   if (entry.name.endsWith('.map')) problems.push(`${file}: source map in the build`);
   if (BINARY.test(file)) continue;
   const text = readFileSync(file, 'utf8');
-  check(file, text, [...SECRETS, ...LOCAL]);
+  check(file, text, [...SECRETS, ...LOCAL, ...TEST_ONLY]);
   for (const [url] of text.matchAll(/https?:\/\/[^\s"'`<>)\\]+/g)) {
     if (!KNOWN_URLS.some((known) => url.startsWith(known))) problems.push(`${file}: unexpected URL ${url}`);
   }

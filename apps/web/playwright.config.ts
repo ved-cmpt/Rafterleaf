@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const URL = 'http://127.0.0.1:4173';
+/** Set PREVIEW_PORT to run beside another copy. */
+const PORT = process.env.PREVIEW_PORT ?? '4173';
+const URL = `http://127.0.0.1:${PORT}`;
 
 /** Runs against the production build, so build first. */
 export default defineConfig({
@@ -9,5 +11,5 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   reporter: 'list',
   use: { ...devices['Desktop Chrome'], baseURL: URL, viewport: { width: 1440, height: 900 } },
-  webServer: { command: 'npm run preview -- --strictPort', url: URL, reuseExistingServer: false },
+  webServer: { command: `npm run preview -- --strictPort --port ${PORT}`, url: URL, reuseExistingServer: false },
 });
