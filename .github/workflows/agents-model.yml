@@ -1,0 +1,74 @@
+name: agents model run
+
+# Manual, or on a pull request that changes agents/run-request.json.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['agents/run-request.json']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agents-model-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PGHOST: 127.0.0.1
+  PGPORT: 5432
+  PGUSER: agents
+  PGPASSWORD: throwaway
+  PGDATABASE: agents
+  RAFTERLEAF_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+  RAFTERLEAF_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  request:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.read.outputs.jobs }}
+      model: ${{ steps.read.outputs.model }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.RAFTERLEAF_COMMIT }}
+      - id: read
+        run: |
+          jq -e '.model as $m | ["qwen3:4b-instruct", "qwen3:1.7b"] | index($m) != null' agents/run-request.json
+          jq -r '"jobs=\(.jobs | tojson)", "model=\(.model)"' agents/run-request.json >> "$GITHUB_OUTPUT"
+
+  probe:
+    needs: request
+    if: contains(fromJSON(needs.request.outputs.jobs), 'probe')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: agents
+    services: &postgres
+      postgres:
+        image: pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
+        env:
+          POSTGRES_USER: agents
+          POSTGRES_PASSWORD: throwaway
+        ports: ['127.0.0.1:5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U agents" --health-interval 5s --health-retries 10
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.RAFTERLEAF_COMMIT }}
+      - &uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.7
+          enable-cache: false
+      - &install
+        run: uv lock && sha256sum --check uv.lock.sha256 && uv sync --locked --no-dev
+      - run: bash scripts/install_ollama.sh "$RUNNER_TEMP/ollama" qwen3:4b-instruct qwen3:1.7b all-minilm:22m
+      - run: lscpu | grep -E 'Model name|^CPU\(s\)' && free -h
+      - run: uv run --no-sync python -m rafterleaf_agents.probe qwen3:4b-instruct qwen3:1.7b

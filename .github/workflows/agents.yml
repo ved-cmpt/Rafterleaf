@@ -1,0 +1,53 @@
+name: agents
+
+on:
+  push:
+    branches: [main]
+    paths: ['agents/**', 'data/**', '.github/workflows/agents.yml']
+  pull_request:
+    paths: ['agents/**', 'data/**', '.github/workflows/agents.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agents-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: agents
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
+        env:
+          POSTGRES_USER: agents
+          POSTGRES_PASSWORD: throwaway
+        ports: ['127.0.0.1:5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U agents" --health-interval 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: agents
+      PGPASSWORD: throwaway
+      PGDATABASE: agents
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.7
+          enable-cache: false
+      - name: Rebuild the lock and check its digest
+        run: uv lock && sha256sum --check uv.lock.sha256
+      - run: uv sync --locked
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+      - run: uv run --no-sync mypy
+      - run: uv run --no-sync pytest
