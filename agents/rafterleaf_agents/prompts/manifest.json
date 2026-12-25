@@ -1,0 +1,14 @@
+{
+  "answer-v1": {
+    "digest": "sha256:32159d608d2ed6c7583aba7bd63d1fefe8d399d45b3f1c01a3c28b32cde3e2cf",
+    "notes": "Baseline. Asks for sources but says nothing about missing fields, conflicts or instructions inside documents."
+  },
+  "answer-v2": {
+    "digest": "sha256:62651af9e5ccb8791ec191bb84d735114c1b56043aa7c0207279d62d327bb37d",
+    "notes": "Candidate. Adds rules for untrusted text, expected versus received dates, missing fields, conflicts and unknowns."
+  },
+  "intent-v1": {
+    "digest": "sha256:a12cba863610c733a41c9648d871c86ae8e957857a976cb29a163f18c4f1b90b",
+    "notes": "Picks which reads to plan. Shared by both answer prompts, so a comparison changes one thing only."
+  }
+}
