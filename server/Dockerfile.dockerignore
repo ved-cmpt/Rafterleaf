@@ -1,0 +1,7 @@
+*
+!data/seed.json
+!server
+server/.venv
+server/tests
+**/__pycache__
+**/.*_cache

@@ -12,7 +12,7 @@ const ROLES: Role[] = ['coordinator', 'supervisor'];
 export function Shell() {
   const { state, act } = useDemo();
   const navigate = useNavigate();
-  const waiting = Object.values(state.followUps).filter((f) => f.state === 'submitted').length;
+  const waiting = Object.values(state.followUps).filter((f) => f.state === 'submitted' || f.state === 'unconfirmed').length;
 
   return (
     <>
@@ -22,6 +22,7 @@ export function Shell() {
           <Wordmark />
           <nav aria-label="Demo">
             <NavLink to="/orders">Work orders</NavLink>
+            <NavLink to="/report">Report</NavLink>
             <NavLink to="/review">Review{waiting > 0 && <span className="count"> {waiting}</span>}</NavLink>
             <NavLink to="/history">History</NavLink>
           </nav>
