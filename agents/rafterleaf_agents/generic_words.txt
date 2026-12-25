@@ -23,6 +23,7 @@ became
 because
 been
 before
+behind
 being
 between
 beyond
@@ -67,6 +68,8 @@ effective
 entry
 evidence
 exact
+exist
+exists
 expected
 explains
 field

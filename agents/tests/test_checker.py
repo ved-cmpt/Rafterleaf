@@ -155,6 +155,14 @@ def test_the_payload_marks_missing_fields_and_names_points(blocker: Findings) ->
     assert [p["sources"] for p in payload["pointsToCover"]] == [[PO], [PO], [CLAUSE]]
 
 
+def test_the_wording_of_an_old_revision_never_reaches_the_model(cedar: Project) -> None:
+    found = findings(cedar, "procedure_or_instruction", None, CLAUSE, OLD)
+    current, old = found.payload()["evidence"]
+    assert "text" in current["fields"]
+    assert "text" not in old["fields"]
+    assert old["fields"]["supersededBy"] == 3
+
+
 def test_missing_date_is_unknown_not_late(cedar: Project) -> None:
     found = findings(
         cedar, "delivery_date", "WO-1044", "WO-1044@v1:Orders:7", "FN-42@v1", "FN-90@v1", PO_NONE

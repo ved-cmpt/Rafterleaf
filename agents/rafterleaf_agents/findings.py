@@ -45,11 +45,22 @@ class Findings:
         orders = (e["fields"] for e in self.evidence.values() if e["kind"] == "order")
         return next(orders, None)
 
+    def _visible_evidence(self) -> list[Json]:
+        """An old revision is shown without its wording, so an outdated rule cannot be repeated."""
+        items = []
+        for item in self.evidence.values():
+            if item["authority"] == "superseded":
+                fields = {k: v for k, v in item["fields"].items() if k != "text"}
+                fields["supersededBy"] = self.facts["revision"]["currentRevision"]
+                item = item | {"fields": fields}
+            items.append(item)
+        return items
+
     def payload(self) -> Json:
         """Structured input for the model. Instructions are sent separately."""
         return {
             # Counts already name their rows, so the rows themselves would only distract.
-            "evidence": [] if "week" in self.facts else list(self.evidence.values()),
+            "evidence": [] if "week" in self.facts else self._visible_evidence(),
             "facts": self.facts,
             "today": self.today.isoformat(),
             "intent": self.intent,
