@@ -56,6 +56,7 @@ BAD = [
     ("The seal kit is expected four days before the required date.", "says four days"),
     ("The seal kit is on time.", "on time"),
     ("The required date is 4 days after the expected date.", "says 4 days"),
+    ("The seal kit has a 4-day delay beyond the expected date.", "says 4-day"),
     ("PO-319 is expected on May 21, 2027.", "names PO-319"),
     ("The seal kit is needed for pump P-204.", "names P-204"),
     ("The confirmed delivery is May 21, 2027.", "calls a forecast confirmed"),
@@ -124,7 +125,8 @@ def test_conflict_is_described_and_never_decided(cedar: Project) -> None:
     assert found.status == "conflict"
     one = ("Revision 1 says to keep spare seal kits in the tool crib.", ST1)
     two = ("Revision 2 says to keep spare seal kits in the Zone B cabinet.", ST2)
-    ask = "The two revisions conflict. Which one should a person confirm?"
+    found.order_id = "WO-1048"
+    ask = "The two revisions conflict. Which one applies to WO-1048?"
     assert problems(found, one, two, question=ask) == []
     both = "Revision 1 says the tool crib, but revision 2 says the Zone B cabinet, so they differ."
     assert problems(found, (both, [ST1, ST2])) == []
@@ -149,7 +151,7 @@ def test_the_payload_marks_missing_fields_and_names_points(blocker: Findings) ->
         "purchase_order_number": "PO-318",
         "equipment_tag": "MISSING",
     }
-    assert [p["sources"] for p in payload["pointsToCover"]] == [[PO], [CLAUSE]]
+    assert [p["sources"] for p in payload["pointsToCover"]] == [[PO], [PO], [CLAUSE]]
 
 
 def test_missing_date_is_unknown_not_late(cedar: Project) -> None:

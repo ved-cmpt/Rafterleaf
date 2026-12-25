@@ -46,7 +46,7 @@ NUMBERS = [
 _NUMBER = rf"(\d+|{'|'.join(NUMBERS)})"
 DAYS = re.compile(rf"\b{_NUMBER}[- ](?:calendar[- ])?days?\b", re.I)
 COUNT = re.compile(rf"\b{_NUMBER}\b(?! revisions?| instructions?| clauses?| documents?)", re.I)
-AFTER = re.compile(r"\b(late|later|after|behind|overdue|past)\b", re.I)
+AFTER = re.compile(r"\b(beyond|late|later|after|behind|overdue|past)\b", re.I)
 BEFORE = re.compile(r"\b(early|earlier|before|ahead)\b", re.I)
 
 NEGATION = re.compile(
@@ -416,7 +416,7 @@ def _question_problems(question: str | None, found: Findings) -> Iterable[str]:
     if question:
         known = json.dumps(list(found.evidence.values())).lower()
         for name in RECORD_ID.findall(question):
-            if name.lower() not in known:
+            if name.lower() not in known and name != found.order_id:
                 yield f"the question names {name}, which is not in the evidence"
         dates = _dates_by_role(list(found.evidence.values()), found.today)
         for match in DATE.finditer(question):

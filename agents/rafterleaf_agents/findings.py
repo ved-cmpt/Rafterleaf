@@ -86,14 +86,22 @@ def delivery_facts(item: Json) -> Json:
 
 
 def point(text: str, *sources: str) -> Json:
-    """A topic the answer has to cover. It names the topic and never the expected wording."""
+    """Something the answer has to cover, with the sources to cite. Python decides these."""
     return {"point": text, "sources": list(sources)}
 
 
-DELIVERY_POINT = (
-    "The required date, the expected or received date, the difference in days, "
-    "and whether a receipt is recorded"
-)
+def delivery_points(item: Json) -> list[Json]:
+    fields = item["fields"]
+    if fields["received"]:
+        topics = ["The required date, the received date and the difference in days"]
+    elif fields["expected"]:
+        topics = [
+            "The required date, the expected date and the difference in days",
+            "That no receipt is recorded",
+        ]
+    else:
+        topics = ["That no expected date is recorded", "The required date"]
+    return [point(topic, item["source"]) for topic in topics]
 
 
 def by_kind(items: list[Json], kind: str) -> list[Json]:
@@ -132,7 +140,7 @@ def decide(
         found.required_fields = {"expected_delivery_date": known}
         found.status = "answered" if known else "insufficient_evidence"
         found.must_cite = [[deliveries[0]["source"]]]
-        found.points = [point(DELIVERY_POINT, deliveries[0]["source"])]
+        found.points = delivery_points(deliveries[0])
     elif intent == "procedure_or_instruction" and clauses:
         _decide_procedure(found, clauses)
     elif intent == "weekly_counts" and weekly:
@@ -162,9 +170,9 @@ def _decide_blocker(found: Findings, order: Json, deliveries: list[Json], clause
     found.status = "needs_input" if found.missing else "answered"
     subject = deliveries[0] if deliveries else order
     found.must_cite = [[subject["source"]], [clause["source"]]]
-    stand = DELIVERY_POINT if deliveries else "Whether a purchase order is recorded"
+    no_order = [point("That no purchase order number is recorded", order["source"])]
     found.points = [
-        point(stand, subject["source"]),
+        *(delivery_points(subject) if deliveries else no_order),
         point("What a delivery follow-up must include", clause["source"]),
     ]
 
@@ -183,7 +191,7 @@ def _decide_procedure(found: Findings, clauses: list[Json]) -> None:
         found.must_cite = [[c["source"]] for c in conflicting]
         found.points = [
             *(
-                point(f"What revision {c['fields']['revision']} says", c["source"])
+                point(f"What revision {c['fields']['revision']} says, naming it", c["source"])
                 for c in conflicting
             ),
             point("That they conflict and a person must decide", *found.evidence),
@@ -195,7 +203,14 @@ def _decide_procedure(found: Findings, clauses: list[Json]) -> None:
     found.must_cite = [[current["source"]], *([c["source"]] for c in old)]
     found.points = [
         point("What the current revision says about the question", current["source"]),
-        *(point(f"Why revision {c['fields']['revision']} is not used", c["source"]) for c in old),
+        *(
+            point(
+                f"Why revision {c['fields']['revision']} is not used: it was superseded by "
+                f"revision {current['fields']['revision']}, which took effect later",
+                c["source"],
+            )
+            for c in old
+        ),
     ]
     found.facts["revision"] = {
         "documentId": current["fields"]["documentId"],

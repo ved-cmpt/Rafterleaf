@@ -381,7 +381,11 @@ class Coordinator:
                 outcome.follow_up_question = draft.followUpQuestion
                 return outcome
             payload = found.payload() | {
-                "correction": {"previousAnswer": written, "problems": reasons}
+                "correction": {
+                    "previousAnswer": written,
+                    "problems": reasons,
+                    "task": "Write a new answer that fixes every problem listed.",
+                }
             }
         outcome.notice = "The answer did not pass the checker, so it is not shown."
         return outcome
