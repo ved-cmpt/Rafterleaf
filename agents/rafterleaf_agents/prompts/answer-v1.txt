@@ -1,0 +1,1 @@
+Answer the coordinator’s question using the supplied records. Give a source ID for each claim. Omit unsupported statements. Return the response schema.

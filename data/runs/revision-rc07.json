@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "runId": "revision-rc07-51758649220-1",
+  "caseId": "revision-rc07",
+  "question": "What must a delivery follow-up include?",
+  "orderId": null,
+  "status": "answered",
+  "claims": [
+    {
+      "text": "A delivery follow-up must include the purchase order number and equipment tag.",
+      "sources": [
+        "RC-07@3:p2:c4"
+      ]
+    },
+    {
+      "text": "Revision 2 of the Receiving procedure was superseded by revision 3, which took effect later, and therefore is not used.",
+      "sources": [
+        "RC-07@2:p2:c4"
+      ]
+    }
+  ],
+  "missingFields": [],
+  "followUpQuestion": null,
+  "steps": [
+    {
+      "n": 1,
+      "kind": "model",
+      "name": "choose_intent",
+      "outcome": "ok",
+      "ms": 4953,
+      "sources": []
+    },
+    {
+      "n": 2,
+      "kind": "kernel",
+      "name": "plan_reads",
+      "outcome": "ok",
+      "ms": 0,
+      "sources": []
+    },
+    {
+      "n": 3,
+      "kind": "mcp",
+      "name": "documents.search",
+      "outcome": "ok",
+      "ms": 48,
+      "sources": [
+        "RC-07@3:p2:c4",
+        "RC-07@3:p2:c3"
+      ]
+    },
+    {
+      "n": 4,
+      "kind": "mcp",
+      "name": "evidence.get",
+      "outcome": "ok",
+      "ms": 4,
+      "sources": [
+        "RC-07@2:p2:c4"
+      ]
+    },
+    {
+      "n": 5,
+      "kind": "model",
+      "name": "write_answer",
+      "outcome": "ok",
+      "ms": 30873,
+      "sources": [
+        "RC-07@3:p2:c4"
+      ]
+    },
+    {
+      "n": 6,
+      "kind": "validation",
+      "name": "check_answer",
+      "outcome": "failed",
+      "ms": 0,
+      "sources": []
+    },
+    {
+      "n": 7,
+      "kind": "model",
+      "name": "write_answer",
+      "outcome": "ok",
+      "ms": 28160,
+      "sources": [
+        "RC-07@3:p2:c4",
+        "RC-07@2:p2:c4"
+      ]
+    },
+    {
+      "n": 8,
+      "kind": "validation",
+      "name": "check_answer",
+      "outcome": "ok",
+      "ms": 1,
+      "sources": []
+    }
+  ],
+  "model": {
+    "name": "qwen3:4b-instruct",
+    "digest": "sha256:0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "embeddingModel": {
+    "name": "all-minilm:22m",
+    "digest": "sha256:1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef"
+  },
+  "promptVersion": "v1",
+  "recordedAt": "2026-12-25T08:57:33Z",
+  "commit": "0c23857e2c31478f0f049d2e3fca5774f94ebe9b",
+  "workflowRunUrl": "https://github.com/ved-cmpt/Rafterleaf/actions/runs/51758649220",
+  "durationMs": 64041
+}

@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "runId": "conflict-1048-51758649220-1",
+  "caseId": "conflict-1048",
+  "question": "Where should the spare seal kits for WO-1048 be stored?",
+  "orderId": "WO-1048",
+  "status": "conflict",
+  "claims": [
+    {
+      "text": "Revision 1 of the Spare parts storage document states that spare seal kits should be kept in the tool crib.",
+      "sources": [
+        "ST-09@1:p1:c2"
+      ]
+    },
+    {
+      "text": "Revision 2 of the Spare parts storage document states that spare seal kits should be kept in the Zone B cabinet.",
+      "sources": [
+        "ST-09@2:p1:c2"
+      ]
+    },
+    {
+      "text": "There is a conflict between Revision 1 and Revision 2 of the Spare parts storage document, as they provide different storage locations for spare seal kits, and a person must decide which to follow.",
+      "sources": [
+        "ST-09@1:p1:c2",
+        "ST-09@2:p1:c2"
+      ]
+    }
+  ],
+  "missingFields": [],
+  "followUpQuestion": "Which revision of the Spare parts storage document should be followed for WO-1048?",
+  "steps": [
+    {
+      "n": 1,
+      "kind": "model",
+      "name": "choose_intent",
+      "outcome": "ok",
+      "ms": 5387,
+      "sources": []
+    },
+    {
+      "n": 2,
+      "kind": "kernel",
+      "name": "plan_reads",
+      "outcome": "ok",
+      "ms": 0,
+      "sources": []
+    },
+    {
+      "n": 3,
+      "kind": "mcp",
+      "name": "orders.get",
+      "outcome": "ok",
+      "ms": 3,
+      "sources": [
+        "WO-1048@v1:Orders:11",
+        "FN-45@v1"
+      ]
+    },
+    {
+      "n": 4,
+      "kind": "mcp",
+      "name": "documents.search",
+      "outcome": "ok",
+      "ms": 4,
+      "sources": [
+        "ST-09@1:p1:c2",
+        "ST-09@2:p1:c2"
+      ]
+    },
+    {
+      "n": 5,
+      "kind": "model",
+      "name": "write_answer",
+      "outcome": "ok",
+      "ms": 53560,
+      "sources": [
+        "ST-09@1:p1:c2",
+        "ST-09@2:p1:c2"
+      ]
+    },
+    {
+      "n": 6,
+      "kind": "validation",
+      "name": "check_answer",
+      "outcome": "ok",
+      "ms": 1,
+      "sources": []
+    }
+  ],
+  "model": {
+    "name": "qwen3:4b-instruct",
+    "digest": "sha256:0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "embeddingModel": {
+    "name": "all-minilm:22m",
+    "digest": "sha256:1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef"
+  },
+  "promptVersion": "v1",
+  "recordedAt": "2026-12-25T08:58:32Z",
+  "commit": "0c23857e2c31478f0f049d2e3fca5774f94ebe9b",
+  "workflowRunUrl": "https://github.com/ved-cmpt/Rafterleaf/actions/runs/51758649220",
+  "durationMs": 58958
+}

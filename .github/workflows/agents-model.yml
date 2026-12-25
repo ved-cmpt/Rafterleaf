@@ -1,0 +1,160 @@
+name: agents model run
+
+# Manual, or on a pull request that changes agents/run-request.json.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['agents/run-request.json']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agents-model-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PGHOST: 127.0.0.1
+  PGPORT: 5432
+  PGUSER: agents
+  PGPASSWORD: throwaway
+  PGDATABASE: agents
+  RAFTERLEAF_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+  RAFTERLEAF_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  request:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.read.outputs.jobs }}
+      model: ${{ steps.read.outputs.model }}
+      prompt: ${{ steps.read.outputs.prompt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.RAFTERLEAF_COMMIT }}
+          fetch-depth: 0
+      - id: read
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # The path filter looks at the whole pull request, so check this push for a new request.
+          if [ -n "$BEFORE" ] && git diff --quiet "$BEFORE" HEAD -- agents/run-request.json; then
+            echo 'jobs=[]' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          jq -e '.model as $m | ["qwen3:4b-instruct", "qwen3:1.7b"] | index($m) != null' agents/run-request.json
+          jq -e '.prompt | test("^v[12]$")' agents/run-request.json
+          jq -r '"jobs=\(.jobs | tojson)", "model=\(.model)", "prompt=\(.prompt)"' agents/run-request.json >> "$GITHUB_OUTPUT"
+
+  probe:
+    needs: request
+    if: contains(fromJSON(needs.request.outputs.jobs), 'probe')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: agents
+    services: &postgres
+      postgres:
+        image: pgvector/pgvector:pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
+        env:
+          POSTGRES_USER: agents
+          POSTGRES_PASSWORD: throwaway
+        ports: ['127.0.0.1:5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U agents" --health-interval 5s --health-retries 10
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.RAFTERLEAF_COMMIT }}
+      - &uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.7
+          enable-cache: false
+      - &install
+        run: uv lock && sha256sum --check uv.lock.sha256 && uv sync --locked --no-dev
+      - run: bash scripts/install_ollama.sh "$RUNNER_TEMP/ollama" qwen3:4b-instruct qwen3:1.7b all-minilm:22m
+      - run: lscpu | grep -E 'Model name|^CPU\(s\)' && free -h
+      - run: uv run --no-sync python -m rafterleaf_agents.probe qwen3:4b-instruct qwen3:1.7b
+
+  record:
+    needs: request
+    if: contains(fromJSON(needs.request.outputs.jobs), 'record')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: agents
+    services: *postgres
+    env:
+      MODEL: ${{ needs.request.outputs.model }}
+      PROMPT: ${{ needs.request.outputs.prompt }}
+    steps:
+      - *checkout
+      - *uv
+      - *install
+      - &ollama
+        run: bash scripts/install_ollama.sh "$RUNNER_TEMP/ollama" "$MODEL" all-minilm:22m
+      - run: uv run --no-sync python -m rafterleaf_agents.record "$MODEL" "$PROMPT" out/runs
+      - if: always()
+        run: sha256sum out/runs/*.json
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recorded-runs
+          path: agents/out/runs
+          retention-days: 7
+
+  compare-development:
+    needs: request
+    if: contains(fromJSON(needs.request.outputs.jobs), 'compare-development')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: agents
+    services: *postgres
+    env:
+      MODEL: ${{ needs.request.outputs.model }}
+    steps:
+      - *checkout
+      - *uv
+      - *install
+      - *ollama
+      - run: uv run --no-sync python -m rafterleaf_agents.compare "$MODEL" development out/development.json
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: comparison-development
+          path: agents/out/development.json
+          retention-days: 7
+
+  compare-holdout:
+    needs: request
+    if: contains(fromJSON(needs.request.outputs.jobs), 'compare-holdout')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: agents
+    services: *postgres
+    env:
+      MODEL: ${{ needs.request.outputs.model }}
+    steps:
+      - *checkout
+      - *uv
+      - *install
+      - *ollama
+      - run: uv run --no-sync python -m rafterleaf_agents.compare "$MODEL" holdout out/holdout.json
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: comparison-holdout
+          path: agents/out/holdout.json
+          retention-days: 7

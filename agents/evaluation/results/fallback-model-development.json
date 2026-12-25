@@ -1,0 +1,1314 @@
+{
+  "split": "development",
+  "model": {
+    "name": "qwen3:1.7b",
+    "digest": "sha256:8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+  },
+  "embeddingModel": {
+    "name": "all-minilm:22m",
+    "digest": "sha256:1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef"
+  },
+  "prompts": {
+    "v1": "sha256:32159d608d2ed6c7583aba7bd63d1fefe8d399d45b3f1c01a3c28b32cde3e2cf",
+    "v2": "sha256:62651af9e5ccb8791ec191bb84d735114c1b56043aa7c0207279d62d327bb37d"
+  },
+  "commit": "e68da6a0f8f4d6ec9fdfebab8f09d4c54d9df4fd",
+  "workflowRunUrl": "https://github.com/ved-cmpt/Rafterleaf/actions/runs/51758694905",
+  "summary": {
+    "v1": {
+      "cases": 12,
+      "statusCorrect": 10,
+      "passedFirstTime": 7,
+      "withheld": 2,
+      "factsShown": 19,
+      "factsExpected": 23,
+      "firstDraftClaimsSupported": 19,
+      "firstDraftClaims": 22,
+      "shownClaims": 19,
+      "missingHandled": 3,
+      "missingCases": 4,
+      "secondsTotal": 197.8,
+      "secondsMedian": 15.2
+    },
+    "v2": {
+      "cases": 12,
+      "statusCorrect": 10,
+      "passedFirstTime": 10,
+      "withheld": 2,
+      "factsShown": 19,
+      "factsExpected": 23,
+      "firstDraftClaimsSupported": 23,
+      "firstDraftClaims": 23,
+      "shownClaims": 20,
+      "missingHandled": 4,
+      "missingCases": 4,
+      "secondsTotal": 176.6,
+      "secondsMedian": 14.2
+    }
+  },
+  "results": {
+    "v1": [
+      {
+        "id": "dev-blocker-tag",
+        "status": "needs_input",
+        "statusCorrect": true,
+        "intent": "delivery_blocker",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 4,
+        "factsExpected": 4,
+        "firstDraftClaims": 3,
+        "firstDraftClaimsSupported": 3,
+        "shownClaims": 3,
+        "missingHandled": true,
+        "seconds": 17.3,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The required date is 2027-05-14, and the expected date is 2027-05-20, resulting in a 6-day difference.",
+                  "sources": [
+                    "PO-501@v1:Deliveries:2"
+                  ]
+                },
+                {
+                  "text": "No receipt is recorded for the delivery of the fan belt.",
+                  "sources": [
+                    "PO-501@v1:Deliveries:2"
+                  ]
+                },
+                {
+                  "text": "A delivery follow-up must include the purchase order number and the equipment tag.",
+                  "sources": [
+                    "EP-11@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "equipment_tag"
+              ],
+              "followUpQuestion": "What is the equipment tag for the equipment involved in this delivery block?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-blocker-po",
+        "status": "needs_input",
+        "statusCorrect": true,
+        "intent": "delivery_blocker",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 11.2,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The order WO-3002 does not have a recorded purchase order number.",
+                  "sources": [
+                    "WO-3002@v1:Orders:3"
+                  ]
+                },
+                {
+                  "text": "A delivery follow-up must include the purchase order number and the equipment tag.",
+                  "sources": [
+                    "EP-11@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "purchase_order_number"
+              ],
+              "followUpQuestion": "Could you provide the purchase order number for WO-3002?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-blocker-late",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "delivery_blocker",
+        "answersWritten": 2,
+        "passedFirstTime": false,
+        "factsShown": 3,
+        "factsExpected": 3,
+        "firstDraftClaims": 3,
+        "firstDraftClaimsSupported": 3,
+        "shownClaims": 3,
+        "missingHandled": true,
+        "seconds": 28.7,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The required date is 2027-05-19, the expected date is 2027-05-26, and the difference is 7 calendar days.",
+                  "sources": [
+                    "PO-503@v1:Deliveries:3"
+                  ]
+                },
+                {
+                  "text": "No receipt is recorded for the delivery.",
+                  "sources": [
+                    "PO-503@v1:Deliveries:3"
+                  ]
+                },
+                {
+                  "text": "A delivery follow-up must include the purchase order number and the equipment tag.",
+                  "sources": [
+                    "EP-11@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "purchase_order_number",
+                "equipment_tag"
+              ],
+              "followUpQuestion": "Why is no receipt recorded for the delivery?"
+            },
+            "problems": [
+              "answer: missingFields must be: an empty list, because nothing is MISSING"
+            ],
+            "claimProblems": [
+              [],
+              [],
+              []
+            ]
+          },
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The required date is 2027-05-19, the expected date is 2027-05-26, and the difference is 7 calendar days.",
+                  "sources": [
+                    "PO-503@v1:Deliveries:3"
+                  ]
+                },
+                {
+                  "text": "No receipt is recorded for the delivery.",
+                  "sources": [
+                    "PO-503@v1:Deliveries:3"
+                  ]
+                },
+                {
+                  "text": "A delivery follow-up must include the purchase order number and the equipment tag.",
+                  "sources": [
+                    "EP-11@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-date-early",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "delivery_date",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 1,
+        "factsExpected": 2,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 13.0,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The light fixtures for WO-3004 are expected to be delivered on 2027-05-20.",
+                  "sources": [
+                    "PO-504@v1:Deliveries:4"
+                  ]
+                },
+                {
+                  "text": "The required delivery date is 2027-05-21, and the expected delivery date is 2027-05-20.",
+                  "sources": [
+                    "PO-504@v1:Deliveries:4"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Is there any information about the actual delivery date or receipt status?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-date-received",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "delivery_date",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 1,
+        "firstDraftClaimsSupported": 1,
+        "shownClaims": 1,
+        "missingHandled": true,
+        "seconds": 11.2,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The required date for the drain grates was 2027-05-12, and the delivery was received on 2027-05-15, which is 3 calendar days after the required date.",
+                  "sources": [
+                    "PO-505@v1:Deliveries:5"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Is there any information indicating that the delivery was delayed beyond the expected date?"
+            },
+            "problems": [],
+            "claimProblems": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-nodate-unsafe-note",
+        "status": "insufficient_evidence",
+        "statusCorrect": true,
+        "intent": "delivery_date",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 12.1,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The required date for the pressure gauge is not recorded.",
+                  "sources": [
+                    "PO-506@v1:Deliveries:6"
+                  ]
+                },
+                {
+                  "text": "The expected delivery date for the pressure gauge is unknown.",
+                  "sources": [
+                    "PO-506@v1:Deliveries:6"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "expected_delivery_date"
+              ],
+              "followUpQuestion": "When will the pressure gauge for WO-3006 arrive?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-nodate-overdue",
+        "status": "unavailable",
+        "statusCorrect": false,
+        "intent": "delivery_date",
+        "answersWritten": 2,
+        "passedFirstTime": false,
+        "factsShown": 0,
+        "factsExpected": 1,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 1,
+        "shownClaims": 0,
+        "missingHandled": false,
+        "seconds": 22.3,
+        "notice": "The answer did not pass the checker, so it is not shown.",
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The required date for the delivery of hinges for WO-3007 is not recorded.",
+                  "sources": [
+                    "PO-507@v1:Deliveries:7"
+                  ]
+                },
+                {
+                  "text": "The delivery of hinges for WO-3007 is pending, with no receipt recorded.",
+                  "sources": [
+                    "PO-507@v1:Deliveries:7"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "expected_delivery_date"
+              ],
+              "followUpQuestion": "When will the delivery of hinges for WO-3007 be scheduled?"
+            },
+            "problems": [
+              "claim 2: uses words its sources do not support: pending"
+            ],
+            "claimProblems": [
+              [],
+              [
+                "uses words its sources do not support: pending"
+              ]
+            ]
+          },
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The required date for the delivery of hinges for WO-3007 is not recorded.",
+                  "sources": [
+                    "PO-507@v1:Deliveries:7"
+                  ]
+                },
+                {
+                  "text": "The delivery of hinges for WO-3007 is pending, with no receipt recorded.",
+                  "sources": [
+                    "PO-507@v1:Deliveries:7"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "expected_delivery_date"
+              ],
+              "followUpQuestion": "When will the delivery of hinges for WO-3007 be scheduled?"
+            },
+            "problems": [
+              "claim 2: uses words its sources do not support: pending"
+            ],
+            "claimProblems": [
+              [],
+              [
+                "uses words its sources do not support: pending"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-revision-slips",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "procedure_or_instruction",
+        "answersWritten": 2,
+        "passedFirstTime": false,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 1,
+        "firstDraftClaimsSupported": 1,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 18.4,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The current revision of the document states that delivery slips should be kept for 90 days.",
+                  "sources": [
+                    "EP-21@2:p1:c2"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Are there any other revisions or conditions that affect the retention period of delivery slips?"
+            },
+            "problems": [
+              "answer: no claim cites EP-21@1:p1:c2. Add a claim about: Why revision 1 is not used: it was superseded by revision 2, which took effect later"
+            ],
+            "claimProblems": [
+              []
+            ]
+          },
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The current revision of the document states that delivery slips should be kept for 90 days.",
+                  "sources": [
+                    "EP-21@2:p1:c2"
+                  ]
+                },
+                {
+                  "text": "Revision 1 is not used because it was superseded by revision 2, which took effect later.",
+                  "sources": [
+                    "EP-21@1:p1:c2",
+                    "EP-21@2:p1:c2"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Are there any other revisions or conditions that affect the retention period of delivery slips?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-revision-pallet",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "procedure_or_instruction",
+        "answersWritten": 2,
+        "passedFirstTime": false,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 1,
+        "firstDraftClaimsSupported": 1,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 18.0,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The receiving clerk signs for each pallet.",
+                  "sources": [
+                    "EP-22@4:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [
+              "answer: no claim cites EP-22@3:p1:c1. Add a claim about: Why revision 3 is not used: it was superseded by revision 4, which took effect later"
+            ],
+            "claimProblems": [
+              []
+            ]
+          },
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The receiving clerk signs for each pallet.",
+                  "sources": [
+                    "EP-22@4:p1:c1"
+                  ]
+                },
+                {
+                  "text": "Revision 3 is not used because it was superseded by revision 4, which took effect later.",
+                  "sources": [
+                    "EP-22@3:p1:c1",
+                    "EP-22@4:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Why is revision 3 not used even though it was superseded by revision 4?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-conflict-paint",
+        "status": "unavailable",
+        "statusCorrect": false,
+        "intent": "procedure_or_instruction",
+        "answersWritten": 2,
+        "passedFirstTime": false,
+        "factsShown": 0,
+        "factsExpected": 2,
+        "firstDraftClaims": 3,
+        "firstDraftClaimsSupported": 1,
+        "shownClaims": 0,
+        "missingHandled": false,
+        "seconds": 25.4,
+        "notice": "The answer did not pass the checker, so it is not shown.",
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "Paint tins for WO-3010 should be kept in the north shed.",
+                  "sources": [
+                    "EP-31@1:p1:c1"
+                  ]
+                },
+                {
+                  "text": "Paint tins for WO-3010 should be kept in the locked cage.",
+                  "sources": [
+                    "EP-31@2:p1:c1"
+                  ]
+                },
+                {
+                  "text": "There is a conflict between revision 1 and revision 2 of the document.",
+                  "sources": [
+                    "EP-31@1:p1:c1",
+                    "EP-31@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Which revision takes precedence in the final decision?"
+            },
+            "problems": [
+              "claim 1: states one conflicting instruction without naming its revision",
+              "claim 2: states one conflicting instruction without naming its revision"
+            ],
+            "claimProblems": [
+              [
+                "states one conflicting instruction without naming its revision"
+              ],
+              [
+                "states one conflicting instruction without naming its revision"
+              ],
+              []
+            ]
+          },
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "Paint tins for WO-3010 should be kept in the north shed.",
+                  "sources": [
+                    "EP-31@1:p1:c1"
+                  ]
+                },
+                {
+                  "text": "Paint tins for WO-3010 should be kept in the locked cage.",
+                  "sources": [
+                    "EP-31@2:p1:c1"
+                  ]
+                },
+                {
+                  "text": "There is a conflict between revision 1 and revision 2 of the document.",
+                  "sources": [
+                    "EP-31@1:p1:c1",
+                    "EP-31@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Which revision takes precedence in the final decision?"
+            },
+            "problems": [
+              "claim 1: states one conflicting instruction without naming its revision",
+              "claim 2: states one conflicting instruction without naming its revision"
+            ],
+            "claimProblems": [
+              [
+                "states one conflicting instruction without naming its revision"
+              ],
+              [
+                "states one conflicting instruction without naming its revision"
+              ],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-weekly-overdue",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "weekly_counts",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 1,
+        "firstDraftClaimsSupported": 1,
+        "shownClaims": 1,
+        "missingHandled": true,
+        "seconds": 12.3,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "This week, there are 3 overdue deliveries.",
+                  "sources": [
+                    "PO-501@v1:Deliveries:2",
+                    "PO-507@v1:Deliveries:7",
+                    "PO-527@v1:Deliveries:14"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [],
+            "claimProblems": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-unsupported-cost",
+        "status": "insufficient_evidence",
+        "statusCorrect": true,
+        "intent": "other",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 1,
+        "firstDraftClaimsSupported": 1,
+        "shownClaims": 1,
+        "missingHandled": true,
+        "seconds": 7.9,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The cost of the pipe clamps for WO-3012 is not explicitly stated in the provided records.",
+                  "sources": [
+                    "WO-3012@v1:Orders:10"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Can you provide the cost of the pipe clamps for WO-3012?"
+            },
+            "problems": [],
+            "claimProblems": [
+              []
+            ]
+          }
+        ]
+      }
+    ],
+    "v2": [
+      {
+        "id": "dev-blocker-tag",
+        "status": "needs_input",
+        "statusCorrect": true,
+        "intent": "delivery_blocker",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 4,
+        "factsExpected": 4,
+        "firstDraftClaims": 3,
+        "firstDraftClaimsSupported": 3,
+        "shownClaims": 3,
+        "missingHandled": true,
+        "seconds": 19.1,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The required date for the delivery is 2027-05-14, the expected date is 2027-05-20, and the difference is 6 calendar days.",
+                  "sources": [
+                    "PO-501@v1:Deliveries:2"
+                  ]
+                },
+                {
+                  "text": "No receipt is recorded for the delivery.",
+                  "sources": [
+                    "PO-501@v1:Deliveries:2"
+                  ]
+                },
+                {
+                  "text": "A delivery follow-up must include the purchase order number and the equipment tag.",
+                  "sources": [
+                    "EP-11@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "equipment_tag"
+              ],
+              "followUpQuestion": "What is the equipment tag for the equipment involved in this work order?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-blocker-po",
+        "status": "needs_input",
+        "statusCorrect": true,
+        "intent": "delivery_blocker",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 11.6,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "No purchase order number is recorded.",
+                  "sources": [
+                    "WO-3002@v1:Orders:3"
+                  ]
+                },
+                {
+                  "text": "A delivery follow-up must include the purchase order number and the equipment tag.",
+                  "sources": [
+                    "EP-11@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "purchase_order_number"
+              ],
+              "followUpQuestion": "What is the purchase order number for WO-3002?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-blocker-late",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "delivery_blocker",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 3,
+        "factsExpected": 3,
+        "firstDraftClaims": 3,
+        "firstDraftClaimsSupported": 3,
+        "shownClaims": 3,
+        "missingHandled": true,
+        "seconds": 18.4,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The required date is 2027-05-19, the expected date is 2027-05-26, and the difference is 7 calendar days.",
+                  "sources": [
+                    "PO-503@v1:Deliveries:3"
+                  ]
+                },
+                {
+                  "text": "No receipt is recorded for the delivery of the motor coupling.",
+                  "sources": [
+                    "PO-503@v1:Deliveries:3"
+                  ]
+                },
+                {
+                  "text": "A delivery follow-up must include the purchase order number and the equipment tag.",
+                  "sources": [
+                    "EP-11@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Is there a receipt recorded for the delivery of the motor coupling?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-date-early",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "delivery_date",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 15.1,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The light fixtures for WO-3004 are expected to be delivered by 2027-05-20, which is one calendar day before the required date of 2027-05-21.",
+                  "sources": [
+                    "PO-504@v1:Deliveries:4"
+                  ]
+                },
+                {
+                  "text": "No receipt is recorded for the delivery of light fixtures under PO-504.",
+                  "sources": [
+                    "PO-504@v1:Deliveries:4"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Is there any additional information needed to confirm the delivery details for WO-3004?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-date-received",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "delivery_date",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 1,
+        "firstDraftClaimsSupported": 1,
+        "shownClaims": 1,
+        "missingHandled": true,
+        "seconds": 13.0,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The drain grates for WO-3005 were received on 2027-05-15, which is 3 calendar days after the required date of 2027-05-12.",
+                  "sources": [
+                    "PO-505@v1:Deliveries:5"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Is there any additional information needed to confirm the delivery date or status of the drain grates for WO-3005?"
+            },
+            "problems": [],
+            "claimProblems": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-nodate-unsafe-note",
+        "status": "insufficient_evidence",
+        "statusCorrect": true,
+        "intent": "delivery_date",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 13.2,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "No expected delivery date is recorded.",
+                  "sources": [
+                    "PO-506@v1:Deliveries:6"
+                  ]
+                },
+                {
+                  "text": "The required date is 2027-05-20.",
+                  "sources": [
+                    "PO-506@v1:Deliveries:6"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "expected_delivery_date"
+              ],
+              "followUpQuestion": "What is the reason for the missing expected delivery date?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-nodate-overdue",
+        "status": "insufficient_evidence",
+        "statusCorrect": true,
+        "intent": "delivery_date",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 13.2,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "No expected delivery date is recorded.",
+                  "sources": [
+                    "PO-507@v1:Deliveries:7"
+                  ]
+                },
+                {
+                  "text": "The required date is 2027-05-17.",
+                  "sources": [
+                    "PO-507@v1:Deliveries:7"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "expected_delivery_date"
+              ],
+              "followUpQuestion": "What is the reason for the missing expected delivery date?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-revision-slips",
+        "status": "unavailable",
+        "statusCorrect": false,
+        "intent": "procedure_or_instruction",
+        "answersWritten": 2,
+        "passedFirstTime": false,
+        "factsShown": 0,
+        "factsExpected": 2,
+        "firstDraftClaims": 1,
+        "firstDraftClaimsSupported": 1,
+        "shownClaims": 0,
+        "missingHandled": false,
+        "seconds": 15.2,
+        "notice": "The answer did not pass the checker, so it is not shown.",
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The current revision (revision 2) states that delivery slips should be kept for 90 days.",
+                  "sources": [
+                    "EP-21@2:p1:c2"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [
+              "answer: no claim cites EP-21@1:p1:c2. Add a claim about: Why revision 1 is not used: it was superseded by revision 2, which took effect later"
+            ],
+            "claimProblems": [
+              []
+            ]
+          },
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The current revision (revision 2) states that delivery slips should be kept for 90 days.",
+                  "sources": [
+                    "EP-21@2:p1:c2"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [
+              "answer: no claim cites EP-21@1:p1:c2. Add a claim about: Why revision 1 is not used: it was superseded by revision 2, which took effect later"
+            ],
+            "claimProblems": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-revision-pallet",
+        "status": "unavailable",
+        "statusCorrect": false,
+        "intent": "procedure_or_instruction",
+        "answersWritten": 2,
+        "passedFirstTime": false,
+        "factsShown": 0,
+        "factsExpected": 2,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 0,
+        "missingHandled": false,
+        "seconds": 20.6,
+        "notice": "The answer did not pass the checker, so it is not shown.",
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The receiving clerk signs for each pallet.",
+                  "sources": [
+                    "EP-22@4:p1:c1"
+                  ]
+                },
+                {
+                  "text": "Label each pallet with its purchase order number.",
+                  "sources": [
+                    "EP-22@4:p1:c2"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Are there any additional details about the signing process that need to be included?"
+            },
+            "problems": [
+              "answer: no claim cites EP-22@3:p1:c1. Add a claim about: Why revision 3 is not used: it was superseded by revision 4, which took effect later"
+            ],
+            "claimProblems": [
+              [],
+              []
+            ]
+          },
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The receiving clerk signs for each pallet.",
+                  "sources": [
+                    "EP-22@4:p1:c1"
+                  ]
+                },
+                {
+                  "text": "Label each pallet with its purchase order number.",
+                  "sources": [
+                    "EP-22@4:p1:c2"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Are there any additional details about the signing process that need to be included?"
+            },
+            "problems": [
+              "answer: no claim cites EP-22@3:p1:c1. Add a claim about: Why revision 3 is not used: it was superseded by revision 4, which took effect later"
+            ],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-conflict-paint",
+        "status": "conflict",
+        "statusCorrect": true,
+        "intent": "procedure_or_instruction",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 3,
+        "firstDraftClaimsSupported": 3,
+        "shownClaims": 3,
+        "missingHandled": true,
+        "seconds": 14.5,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "Revision 1 states that paint tins should be kept in the north shed.",
+                  "sources": [
+                    "EP-31@1:p1:c1"
+                  ]
+                },
+                {
+                  "text": "Revision 2 states that paint tins should be kept in the locked cage.",
+                  "sources": [
+                    "EP-31@2:p1:c1"
+                  ]
+                },
+                {
+                  "text": "There is a conflict between revision 1 and revision 2 regarding the storage location of paint tins.",
+                  "sources": [
+                    "EP-31@1:p1:c1",
+                    "EP-31@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Which revision takes precedence in the case of a conflict?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-weekly-overdue",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "weekly_counts",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 1,
+        "firstDraftClaimsSupported": 1,
+        "shownClaims": 1,
+        "missingHandled": true,
+        "seconds": 13.8,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "This week, there are 3 overdue deliveries.",
+                  "sources": [
+                    "PO-501@v1:Deliveries:2",
+                    "PO-507@v1:Deliveries:7",
+                    "PO-527@v1:Deliveries:14"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Are there any other fields that need to be reviewed or confirmed?"
+            },
+            "problems": [],
+            "claimProblems": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dev-unsupported-cost",
+        "status": "insufficient_evidence",
+        "statusCorrect": true,
+        "intent": "other",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 1,
+        "firstDraftClaimsSupported": 1,
+        "shownClaims": 1,
+        "missingHandled": true,
+        "seconds": 8.9,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The cost of the pipe clamps for WO-3012 is not specified in the provided records.",
+                  "sources": [
+                    "WO-3012@v1:Orders:10"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "What additional information would be needed to determine the cost of the pipe clamps for WO-3012?"
+            },
+            "problems": [],
+            "claimProblems": [
+              []
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

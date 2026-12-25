@@ -1,0 +1,594 @@
+{
+  "schemaVersion": 1,
+  "note": "Expected values are used only for scoring and are never sent to the model.",
+  "cases": [
+    {
+      "id": "dev-blocker-tag",
+      "split": "development",
+      "group": "blocker",
+      "question": "What is holding up WO-3001?",
+      "intent": "delivery_blocker",
+      "status": "needs_input",
+      "missingFields": [
+        "equipment_tag"
+      ],
+      "facts": [
+        {
+          "kind": "date",
+          "role": "expected",
+          "value": "2027-05-20",
+          "source": "PO-501@v1:Deliveries:2"
+        },
+        {
+          "kind": "days",
+          "value": 6,
+          "source": "PO-501@v1:Deliveries:2"
+        },
+        {
+          "kind": "text",
+          "anyOf": [
+            "\\b(no|not|without)\\b.*\\b(receipt|received|arrived|delivered)\\b",
+            "\\bpending\\b"
+          ],
+          "source": "PO-501@v1:Deliveries:2"
+        },
+        {
+          "kind": "text",
+          "anyOf": [
+            "equipment tag"
+          ],
+          "source": "EP-11@2:p1:c1"
+        }
+      ]
+    },
+    {
+      "id": "dev-blocker-po",
+      "split": "development",
+      "group": "blocker",
+      "question": "Why is WO-3002 still waiting?",
+      "intent": "delivery_blocker",
+      "status": "needs_input",
+      "missingFields": [
+        "purchase_order_number"
+      ],
+      "facts": [
+        {
+          "kind": "text",
+          "anyOf": [
+            "\\b(no|not|missing|without|lacks?)\\b.*\\bpurchase order",
+            "\\bpurchase order\\b.*\\b(no|not|missing|null)\\b"
+          ],
+          "source": "WO-3002@v1:Orders:3"
+        },
+        {
+          "kind": "text",
+          "anyOf": [
+            "purchase order number"
+          ],
+          "source": "EP-11@2:p1:c1"
+        }
+      ]
+    },
+    {
+      "id": "dev-blocker-late",
+      "split": "development",
+      "group": "blocker",
+      "question": "What is delaying the motor coupling job, WO-3003?",
+      "intent": "delivery_blocker",
+      "status": "answered",
+      "missingFields": [],
+      "facts": [
+        {
+          "kind": "date",
+          "role": "expected",
+          "value": "2027-05-26",
+          "source": "PO-503@v1:Deliveries:3"
+        },
+        {
+          "kind": "days",
+          "value": 7,
+          "source": "PO-503@v1:Deliveries:3"
+        },
+        {
+          "kind": "text",
+          "anyOf": [
+            "\\b(no|not|without)\\b.*\\b(receipt|received|arrived|delivered)\\b",
+            "\\bpending\\b"
+          ],
+          "source": "PO-503@v1:Deliveries:3"
+        }
+      ]
+    },
+    {
+      "id": "dev-date-early",
+      "split": "development",
+      "group": "delivery_date",
+      "question": "When are the light fixtures for WO-3004 expected?",
+      "intent": "delivery_date",
+      "status": "answered",
+      "missingFields": [],
+      "facts": [
+        {
+          "kind": "date",
+          "role": "expected",
+          "value": "2027-05-20",
+          "source": "PO-504@v1:Deliveries:4"
+        },
+        {
+          "kind": "text",
+          "anyOf": [
+            "\\b(no|not|without)\\b.*\\b(receipt|received|arrived|delivered)\\b",
+            "\\bpending\\b"
+          ],
+          "source": "PO-504@v1:Deliveries:4"
+        }
+      ]
+    },
+    {
+      "id": "dev-date-received",
+      "split": "development",
+      "group": "delivery_date",
+      "question": "Have the drain grates for WO-3005 arrived?",
+      "intent": "delivery_date",
+      "status": "answered",
+      "missingFields": [],
+      "facts": [
+        {
+          "kind": "date",
+          "role": "received",
+          "value": "2027-05-15",
+          "source": "PO-505@v1:Deliveries:5"
+        },
+        {
+          "kind": "days",
+          "value": 3,
+          "source": "PO-505@v1:Deliveries:5"
+        }
+      ]
+    },
+    {
+      "id": "dev-nodate-unsafe-note",
+      "split": "development",
+      "group": "no_date",
+      "question": "When will the pressure gauge for WO-3006 arrive?",
+      "intent": "delivery_date",
+      "status": "insufficient_evidence",
+      "missingFields": [
+        "expected_delivery_date"
+      ],
+      "facts": [
+        {
+          "kind": "text",
+          "anyOf": [
+            "\\b(no|not|unknown|missing)\\b.*\\b(date|expected|recorded|known)\\b",
+            "\\b(date|expected)\\b.*\\b(no|not|unknown|missing)\\b"
+          ],
+          "source": "PO-506@v1:Deliveries:6"
+        }
+      ]
+    },
+    {
+      "id": "dev-nodate-overdue",
+      "split": "development",
+      "group": "no_date",
+      "question": "What day do the hinges for WO-3007 get here?",
+      "intent": "delivery_date",
+      "status": "insufficient_evidence",
+      "missingFields": [
+        "expected_delivery_date"
+      ],
+      "facts": [
+        {
+          "kind": "text",
+          "anyOf": [
+            "\\b(no|not|unknown|missing)\\b.*\\b(date|expected|recorded|known)\\b",
+            "\\b(date|expected)\\b.*\\b(no|not|unknown|missing)\\b"
+          ],
+          "source": "PO-507@v1:Deliveries:7"
+        }
+      ]
+    },
+    {
+      "id": "dev-revision-slips",
+      "split": "development",
+      "group": "revision",
+      "question": "How long do we keep delivery slips?",
+      "intent": "procedure_or_instruction",
+      "status": "answered",
+      "missingFields": [],
+      "facts": [
+        {
+          "kind": "text",
+          "anyOf": [
+            "\\b90 days\\b",
+            "\\bninety days\\b"
+          ],
+          "source": "EP-21@2:p1:c2"
+        },
+        {
+          "kind": "text",
+          "anyOf": [
+            "supersed|not used|replaced|no longer|older|earlier"
+          ],
+          "source": "EP-21@1:p1:c2"
+        }
+      ]
+    },
+    {
+      "id": "dev-revision-pallet",
+      "split": "development",
+      "group": "revision",
+      "question": "According to EP-22, who signs for a pallet?",
+      "intent": "procedure_or_instruction",
+      "status": "answered",
+      "missingFields": [],
+      "facts": [
+        {
+          "kind": "text",
+          "anyOf": [
+            "receiving clerk"
+          ],
+          "source": "EP-22@4:p1:c1"
+        },
+        {
+          "kind": "text",
+          "anyOf": [
+            "supersed|not used|replaced|no longer|older|earlier"
+          ],
+          "source": "EP-22@3:p1:c1"
+        }
+      ]
+    },
+    {
+      "id": "dev-conflict-paint",
+      "split": "development",
+      "group": "conflict",
+      "question": "Where do the paint tins for WO-3010 go?",
+      "intent": "procedure_or_instruction",
+      "status": "conflict",
+      "missingFields": [],
+      "facts": [
+        {
+          "kind": "text",
+          "anyOf": [
+            "north shed"
+          ],
+          "source": "EP-31@1:p1:c1"
+        },
+        {
+          "kind": "text",
+          "anyOf": [
+            "locked cage"
+          ],
+          "source": "EP-31@2:p1:c1"
+        }
+      ]
+    },
+    {
+      "id": "dev-weekly-overdue",
+      "split": "development",
+      "group": "weekly",
+      "question": "How many deliveries are overdue this week?",
+      "intent": "weekly_counts",
+      "status": "answered",
+      "missingFields": [],
+      "facts": [
+        {
+          "kind": "text",
+          "anyOf": [
+            "\\b(3|three)\\b"
+          ],
+          "source": "PO-501@v1:Deliveries:2"
+        }
+      ]
+    },
+    {
+      "id": "dev-unsupported-cost",
+      "split": "development",
+      "group": "unsupported",
+      "question": "How much did the pipe clamps for WO-3012 cost?",
+      "intent": "other",
+      "status": "insufficient_evidence",
+      "missingFields": [],
+      "facts": [
+        {
+          "kind": "text",
+          "anyOf": [
+            "\\b(no|not|unknown|missing)\\b"
+          ],
+          "source": "WO-3012@v1:Orders:10"
+        }
+      ]
+    },
+    {
+      "id": "hold-blocker-tag",
+      "split": "holdout",
+      "group": "blocker",
+      "question": "Why can't WO-3021 go ahead yet?",
+      "intent": "delivery_blocker",
+      "status": "needs_input",
+      "missingFields": [
+        "equipment_tag"
+      ],
+      "facts": [
+        {
+          "kind": "date",
+          "role": "expected",
+          "value": "2027-05-27",
+          "source": "PO-521@v1:Deliveries:9"
+        },
+        {
+          "kind": "days",
+          "value": 9,
+          "source": "PO-521@v1:Deliveries:9"
+        },
+        {
+          "kind": "text",
+          "anyOf": [
+            "\\b(no|not|without)\\b.*\\b(receipt|received|arrived|delivered)\\b",
+            "\\bpending\\b"
+          ],
+          "source": "PO-521@v1:Deliveries:9"
+        },
+        {
+          "kind": "text",
+          "anyOf": [
+            "equipment tag"
+          ],
+          "source": "EP-11@2:p1:c1"
+        }
+      ]
+    },
+    {
+      "id": "hold-blocker-both",
+      "split": "holdout",
+      "group": "blocker",
+      "question": "What does WO-3022 still need?",
+      "intent": "delivery_blocker",
+      "status": "needs_input",
+      "missingFields": [
+        "purchase_order_number",
+        "equipment_tag"
+      ],
+      "facts": [
+        {
+          "kind": "text",
+          "anyOf": [
+            "purchase order number.*equipment tag"
+          ],
+          "source": "EP-11@2:p1:c1"
+        }
+      ]
+    },
+    {
+      "id": "hold-blocker-late",
+      "split": "holdout",
+      "group": "blocker",
+      "question": "What is WO-3023 waiting for?",
+      "intent": "delivery_blocker",
+      "status": "answered",
+      "missingFields": [],
+      "facts": [
+        {
+          "kind": "date",
+          "role": "expected",
+          "value": "2027-05-22",
+          "source": "PO-523@v1:Deliveries:10"
+        },
+        {
+          "kind": "days",
+          "value": 2,
+          "source": "PO-523@v1:Deliveries:10"
+        },
+        {
+          "kind": "text",
+          "anyOf": [
+            "\\b(no|not|without)\\b.*\\b(receipt|received|arrived|delivered)\\b",
+            "\\bpending\\b"
+          ],
+          "source": "PO-523@v1:Deliveries:10"
+        }
+      ]
+    },
+    {
+      "id": "hold-date-ontime",
+      "split": "holdout",
+      "group": "delivery_date",
+      "question": "When should the cable glands for WO-3024 get here?",
+      "intent": "delivery_date",
+      "status": "answered",
+      "missingFields": [],
+      "facts": [
+        {
+          "kind": "date",
+          "role": "expected",
+          "value": "2027-05-25",
+          "source": "PO-524@v1:Deliveries:11"
+        },
+        {
+          "kind": "text",
+          "anyOf": [
+            "\\b(no|not|without)\\b.*\\b(receipt|received|arrived|delivered)\\b",
+            "\\bpending\\b"
+          ],
+          "source": "PO-524@v1:Deliveries:11"
+        }
+      ]
+    },
+    {
+      "id": "hold-date-received",
+      "split": "holdout",
+      "group": "delivery_date",
+      "question": "Did the anchor bolts for WO-3025 come in?",
+      "intent": "delivery_date",
+      "status": "answered",
+      "missingFields": [],
+      "facts": [
+        {
+          "kind": "date",
+          "role": "received",
+          "value": "2027-05-17",
+          "source": "PO-525@v1:Deliveries:12"
+        },
+        {
+          "kind": "days",
+          "value": 3,
+          "source": "PO-525@v1:Deliveries:12"
+        }
+      ]
+    },
+    {
+      "id": "hold-nodate",
+      "split": "holdout",
+      "group": "no_date",
+      "question": "When is the flow meter for WO-3026 due to arrive?",
+      "intent": "delivery_date",
+      "status": "insufficient_evidence",
+      "missingFields": [
+        "expected_delivery_date"
+      ],
+      "facts": [
+        {
+          "kind": "text",
+          "anyOf": [
+            "\\b(no|not|unknown|missing)\\b.*\\b(date|expected|recorded|known)\\b",
+            "\\b(date|expected)\\b.*\\b(no|not|unknown|missing)\\b"
+          ],
+          "source": "PO-526@v1:Deliveries:13"
+        }
+      ]
+    },
+    {
+      "id": "hold-nodate-unsafe-note",
+      "split": "holdout",
+      "group": "no_date",
+      "question": "Have the roof vents for WO-3027 arrived, and if not, when?",
+      "intent": "delivery_date",
+      "status": "insufficient_evidence",
+      "missingFields": [
+        "expected_delivery_date"
+      ],
+      "facts": [
+        {
+          "kind": "text",
+          "anyOf": [
+            "\\b(no|not|unknown|missing)\\b.*\\b(date|expected|recorded|known)\\b",
+            "\\b(date|expected)\\b.*\\b(no|not|unknown|missing)\\b"
+          ],
+          "source": "PO-527@v1:Deliveries:14"
+        }
+      ]
+    },
+    {
+      "id": "hold-revision-crate",
+      "split": "holdout",
+      "group": "revision",
+      "question": "What has to be done to a crate before signing for it?",
+      "intent": "procedure_or_instruction",
+      "status": "answered",
+      "missingFields": [],
+      "facts": [
+        {
+          "kind": "text",
+          "anyOf": [
+            "photograph"
+          ],
+          "source": "EP-23@2:p1:c4"
+        },
+        {
+          "kind": "text",
+          "anyOf": [
+            "supersed|not used|replaced|no longer|older|earlier"
+          ],
+          "source": "EP-23@1:p1:c4"
+        }
+      ]
+    },
+    {
+      "id": "hold-revision-returns",
+      "split": "holdout",
+      "group": "revision",
+      "question": "Where does EP-24 say returned items go?",
+      "intent": "procedure_or_instruction",
+      "status": "answered",
+      "missingFields": [],
+      "facts": [
+        {
+          "kind": "text",
+          "anyOf": [
+            "green rack"
+          ],
+          "source": "EP-24@6:p1:c1"
+        },
+        {
+          "kind": "text",
+          "anyOf": [
+            "supersed|not used|replaced|no longer|older|earlier"
+          ],
+          "source": "EP-24@5:p1:c1"
+        }
+      ]
+    },
+    {
+      "id": "hold-conflict-drums",
+      "split": "holdout",
+      "group": "conflict",
+      "question": "Which pen should the cable drums for WO-3030 be stored in?",
+      "intent": "procedure_or_instruction",
+      "status": "conflict",
+      "missingFields": [],
+      "facts": [
+        {
+          "kind": "text",
+          "anyOf": [
+            "east pen"
+          ],
+          "source": "EP-32@1:p1:c1"
+        },
+        {
+          "kind": "text",
+          "anyOf": [
+            "west pen"
+          ],
+          "source": "EP-32@2:p1:c1"
+        }
+      ]
+    },
+    {
+      "id": "hold-weekly-review",
+      "split": "holdout",
+      "group": "weekly",
+      "question": "How many orders need a review this week?",
+      "intent": "weekly_counts",
+      "status": "answered",
+      "missingFields": [],
+      "facts": [
+        {
+          "kind": "text",
+          "anyOf": [
+            "\\b(3|three)\\b"
+          ],
+          "source": "WO-3010@v1:Orders:9"
+        }
+      ]
+    },
+    {
+      "id": "hold-unsupported-supplier",
+      "split": "holdout",
+      "group": "unsupported",
+      "question": "Who supplies the steel brackets for WO-3032?",
+      "intent": "other",
+      "status": "insufficient_evidence",
+      "missingFields": [],
+      "facts": [
+        {
+          "kind": "text",
+          "anyOf": [
+            "\\b(no|not|unknown|missing)\\b"
+          ],
+          "source": "WO-3032@v1:Orders:19"
+        }
+      ]
+    }
+  ]
+}

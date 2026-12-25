@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rafterleaf recorded agent run",
+  "description": "One real run made on a GitHub runner and saved unedited.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "runId",
+    "caseId",
+    "question",
+    "orderId",
+    "status",
+    "claims",
+    "missingFields",
+    "followUpQuestion",
+    "steps",
+    "model",
+    "embeddingModel",
+    "promptVersion",
+    "recordedAt",
+    "commit",
+    "workflowRunUrl",
+    "durationMs"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "runId": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{8,80}$"
+    },
+    "caseId": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "orderId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^WO-\\d{4}$"
+    },
+    "status": {
+      "enum": [
+        "answered",
+        "needs_input",
+        "insufficient_evidence",
+        "conflict",
+        "unavailable"
+      ]
+    },
+    "claims": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "sources"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^([A-Z]{1,2}-\\d{2,4}@v1(:(Orders|Deliveries|Assets):\\d+)?|[A-Z]{2}-\\d{2}@\\d+:p\\d+:c\\d+)$"
+            }
+          }
+        }
+      }
+    },
+    "missingFields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "purchase_order_number",
+          "equipment_tag",
+          "expected_delivery_date"
+        ]
+      }
+    },
+    "followUpQuestion": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "n",
+          "kind",
+          "name",
+          "outcome",
+          "ms",
+          "sources"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "enum": [
+              "kernel",
+              "mcp",
+              "a2a",
+              "model",
+              "validation"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "outcome": {
+            "enum": [
+              "ok",
+              "refused",
+              "failed"
+            ]
+          },
+          "ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^([A-Z]{1,2}-\\d{2,4}@v1(:(Orders|Deliveries|Assets):\\d+)?|[A-Z]{2}-\\d{2}@\\d+:p\\d+:c\\d+)$"
+            }
+          }
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "digest"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "embeddingModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "digest"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "promptVersion": {
+      "enum": [
+        "v1",
+        "v2"
+      ]
+    },
+    "recordedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "workflowRunUrl": {
+      "type": "string",
+      "pattern": "^https://github\\.com/[\\w.-]+/[\\w.-]+/actions/runs/\\d+$"
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "unavailable"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "claims": {
+            "maxItems": 0
+          },
+          "missingFields": {
+            "maxItems": 0
+          },
+          "followUpQuestion": {
+            "const": null
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "claims": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}
