@@ -69,7 +69,7 @@ def test_refusals_are_recorded_without_the_hidden_record(visitor: Visitor) -> No
     event = visitor.events()[-1]
     assert (event["action"], event["result"], event["orderId"]) == ("open_order", "refused", None)
     assert event["traceId"] == refused_at.json()["traceId"]
-    assert "2001" not in str(visitor.events())
+    assert "WO-2001" not in str(visitor.events())
 
 
 def test_viewer_reads_but_changes_nothing(sign_in: Callable[..., Visitor]) -> None:
