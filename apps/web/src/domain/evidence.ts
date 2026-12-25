@@ -63,6 +63,16 @@ export function sourceLabel(source: Source): string {
   }
 }
 
+/** The same label, read from the key alone. Used where the record itself is on the server. */
+export function labelFromKey(key: SourceKey): string {
+  const row = /^(.+)@v\d+:(\w+):(\d+)$/.exec(key);
+  if (row) return `${row[1]}, ${row[2]} row ${row[3]}`;
+  const clause = /^(.+)@(\d+):p(\d+):c(\d+)$/.exec(key);
+  if (clause) return `${clause[1]} revision ${clause[2]}, page ${clause[3]}, clause ${clause[4]}`;
+  const note = /^(.+)@v\d+$/.exec(key);
+  return note ? `Field note ${note[1]}` : key;
+}
+
 export type RevisionResult =
   | { status: 'none' }
   | { status: 'current'; revision: DocumentRevision }
