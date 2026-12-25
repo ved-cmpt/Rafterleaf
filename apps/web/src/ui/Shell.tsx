@@ -2,7 +2,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { CLOCK_START, PEOPLE, PROJECT } from '../data/seed';
 import { formatInstant } from '../domain/dates';
 import type { Role } from '../domain/workflow';
-import { DEMO_LABEL } from '../product';
+import { DEMO_LABEL, RUNS_LABEL } from '../product';
 import { useLive } from '../live/live';
 import { useNow } from '../live/time';
 import { useDemo } from './demo';
@@ -45,6 +45,7 @@ function LiveControl() {
 
 export function Shell() {
   const { state, act } = useDemo();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const waiting = Object.values(state.followUps).filter((f) => f.state === 'submitted' || f.state === 'unconfirmed').length;
 
@@ -85,7 +86,7 @@ export function Shell() {
       <aside className="strip" aria-label="About this demo">
         <div className="strip-inner">
           <p>
-            <strong>{DEMO_LABEL}</strong>
+            <strong>{pathname.startsWith('/runs') ? RUNS_LABEL : DEMO_LABEL}</strong>
             <span>{PROJECT.name}, a fictional project</span>
             <span>Simulated clock: {formatInstant(CLOCK_START)}</span>
           </p>

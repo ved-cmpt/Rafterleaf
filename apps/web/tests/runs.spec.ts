@@ -8,6 +8,7 @@ test('the AI runs page lists the four recordings and says they are not live', as
   await page.goto('/#/orders');
   await page.getByRole('link', { name: 'AI runs' }).click();
   await expect(page.getByText('Recorded runs. They were made earlier on GitHub, not live.')).toBeVisible();
+  await expect(page.getByText('Guided demo · Sample responses')).toHaveCount(0);
   const rows = page.getByRole('table', { name: 'Recorded runs' }).locator('tbody tr');
   await expect(rows).toHaveCount(4);
   for (const [i, id] of RUNS.entries()) {
