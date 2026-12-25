@@ -16,12 +16,16 @@ const SECRETS = [
 ];
 const LOCAL = [[/\b(127\.0\.0\.1|0\.0\.0\.0|localhost:\d+|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)\b/, 'local address']];
 
-// Marks every record in the test-only data, which must never reach the site.
-const TEST_ONLY = [[/PY-ONLY/, 'test-only data']];
+// Marks every record in the test-only data, and the cases in the evaluation results. Neither may reach the site.
+const TEST_ONLY = [
+  [/PY-ONLY/, 'test-only data'],
+  [/\b(dev|hold)-[a-z]+-[a-z]+["'`]|claimProblems/, 'full evaluation results'],
+];
 
 // URLs that libraries carry as identifiers or in error text. The site never requests them.
 const KNOWN_URLS = [
   'https://github.com/ved-cmpt/Rafterleaf',
+  'https://rafterleaf-api.onrender.com',
   'http://www.w3.org/',
   'https://react.dev/',
   'https://reactrouter.com/',

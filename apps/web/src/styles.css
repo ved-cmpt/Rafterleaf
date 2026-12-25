@@ -80,7 +80,7 @@ h1:focus, h2:focus, h3:focus, main:focus {
   outline: none;
 }
 
-button, input, textarea {
+button, input, select, textarea {
   font: inherit;
   color: inherit;
 }
@@ -209,6 +209,7 @@ button, input, textarea {
 }
 
 textarea,
+select,
 input[type='search'] {
   width: 100%;
   padding: 0.6rem 0.7rem;
@@ -336,13 +337,32 @@ input[type='checkbox'] {
   border-bottom: 1px solid var(--line);
 }
 
+.strip-inner,
 .strip p {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1.75rem;
+}
+
+.strip-inner {
+  align-items: center;
   max-width: 78rem;
   padding: 0.4rem 1rem;
   margin-inline: auto;
+}
+
+.strip-live {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* A dark strip marks live mode on every page. */
+.strip.live {
+  color: #fff;
+  background: var(--green-dark);
 }
 
 /* Pages */
@@ -1007,7 +1027,179 @@ ins {
   overflow-wrap: anywhere;
 }
 
+/* Live server */
+
+/* Three people do not fit beside the menu, so they always get their own row. */
+.bar.live .roles {
+  order: 1;
+  width: 100%;
+}
+
+main > :is(.waking, .problem):first-child {
+  margin-top: 1.5rem;
+  margin-bottom: 0;
+}
+
+.waking,
+.problem,
+.kept {
+  padding: 1.1rem;
+  margin-bottom: 1.5rem;
+  background: var(--grey);
+  border-left: 3px solid var(--green);
+}
+
+.problem {
+  background: var(--red-wash);
+  border-color: var(--red);
+}
+
+.kept {
+  margin-top: 1.5rem;
+  background: var(--amber-wash);
+  border-color: var(--amber-line);
+}
+
+:is(.waking, .problem, .kept, .live-start) > * + *,
+.kept div > * + * {
+  margin-top: 0.75rem;
+}
+
+.live-start {
+  max-width: 44rem;
+}
+
+.live-start h2 {
+  margin-top: 2rem;
+}
+
+.live-start ul {
+  padding-left: 1.15rem;
+}
+
+.report-live ul {
+  list-style: none;
+}
+
+.report-live li + li {
+  margin-top: 0.6rem;
+}
+
+.number {
+  font-size: 1.5rem;
+  font-weight: 680;
+  line-height: 1.2;
+}
+
+/* AI runs */
+
+.run-section {
+  margin-top: 2.5rem;
+}
+
+.run-section > * + * {
+  margin-top: 1rem;
+}
+
+.run-section > p {
+  max-width: 44rem;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.steps-table .cites {
+  margin-top: 0;
+}
+
+.jobs {
+  max-width: 56rem;
+}
+
+.jobs dt {
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.halves {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.5rem 3rem;
+}
+
+.halves p {
+  margin-top: 0.6rem;
+}
+
+.results {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.results caption {
+  padding-bottom: 0.4rem;
+  font-size: 1.0625rem;
+  font-weight: 660;
+  text-align: left;
+}
+
+.results th,
+.results td {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: baseline;
+  border-top: 1px solid var(--line);
+}
+
+.results td {
+  white-space: nowrap;
+}
+
+.results thead th {
+  font-weight: 600;
+  color: var(--muted);
+}
+
 /* Landing */
+
+.recorded {
+  display: grid;
+  gap: 2rem 4rem;
+  padding-block: 0 3rem;
+}
+
+.recorded > div > * + * {
+  margin-top: 1rem;
+}
+
+.recorded figure {
+  padding: 1.1rem;
+  margin: 0;
+  background: var(--grey);
+  border-top: 3px solid var(--ink);
+}
+
+.recorded figure > * + * {
+  margin-top: 0.75rem;
+}
+
+.recorded figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  font-size: 0.9375rem;
+}
+
+.recorded ul {
+  list-style: none;
+}
+
+.recorded li {
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
 
 .hero {
   display: grid;
@@ -1136,8 +1328,7 @@ ins {
   padding-block: 0 3.5rem;
 }
 
-.facts p {
-  max-width: 44rem;
+.facts dl {
   margin-top: 0.75rem;
 }
 
@@ -1161,11 +1352,15 @@ ins {
 @media (min-width: 48rem) {
   .wrap,
   .bar-inner,
-  .strip p {
+  .strip-inner {
     padding-inline: 2rem;
   }
 
   .steps ol {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .recorded {
     grid-template-columns: 1fr 1fr;
   }
 
@@ -1309,6 +1504,22 @@ ins {
 }
 
 @media (max-width: 30rem) {
+  /* Five links and a count fit on one line. */
+  .bar nav[aria-label] {
+    gap: 0 0.5rem;
+    justify-content: space-between;
+    font-size: 0.875rem;
+  }
+
+  .landing .bar nav[aria-label] {
+    gap: 0 0.9rem;
+  }
+
+  .bar .count {
+    min-width: 1.1rem;
+    font-size: 0.75rem;
+  }
+
   .evidence {
     padding: 0.75rem;
   }
@@ -1423,6 +1634,7 @@ ins {
 @media print {
   .bar,
   .skip,
+  .strip-live,
   .report-head .actions {
     display: none;
   }

@@ -1,6 +1,6 @@
 # Rafterleaf agents
 
-A read-only agent system that traces a fictional work order back to the records behind it. It has one coordinator and one separate specialist agent. It runs on GitHub's standard runners, is not hosted, and is never called by visitors to the site.
+A read-only agent system that traces a fictional work order back to the records behind it. It has one coordinator and one separate specialist agent. It runs on GitHub's standard runners, is not hosted, and is never called by visitors to the site. The site shows its [recorded runs](https://rafterleaf.onrender.com/#/runs).
 
 ```mermaid
 flowchart LR
@@ -54,7 +54,7 @@ uv sync --locked
 uv run ruff check . && uv run mypy && uv run pytest
 ```
 
-The full lock file is not committed, because the repository's wording check rejects the name of one library that Semantic Kernel installs. Its digest is committed instead. The resolver version and the package upload cut-off are both pinned, so `uv lock` rebuilds the same file, and the check above fails if it does not.
+`uv lock` rebuilds the full lock file, and the second command checks it against the digest saved in `uv.lock.sha256`.
 
 In the tests, MCP, A2A and the database are real and only the model is scripted. Those tests are not evidence of answer quality.
 

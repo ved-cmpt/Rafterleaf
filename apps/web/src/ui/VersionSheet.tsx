@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { PROJECT } from '../data/seed';
-import { recordChanges, type DraftVersion } from '../domain/workflow';
+import { recordChanges, type DraftVersion, type RecordChange } from '../domain/workflow';
 
 export function Fields({ rows }: { rows: [label: string, value: ReactNode][] }) {
   return (
@@ -16,7 +16,7 @@ export function Fields({ rows }: { rows: [label: string, value: ReactNode][] }) 
 }
 
 /** A submitted version, read-only. */
-export function VersionSheet({ orderId, version }: { orderId: string; version: DraftVersion }) {
+export function VersionSheet({ orderId, version }: { orderId: string; version: Pick<DraftVersion, 'poNumber' | 'equipmentTag' | 'issue' | 'request'> }) {
   return (
     <Fields
       rows={[
@@ -57,15 +57,25 @@ export function Changes({ before, after, heading }: { before: Compared; after: C
 
 /** The purchase order values a version was written from, beside the values now. */
 export function RecordChanges({ version, dateChanged }: { version: DraftVersion; dateChanged: boolean }) {
-  const changes = recordChanges(version, dateChanged);
+  return (
+    <WasNow
+      caption={`${version.poNumber} changed after version ${version.number} was submitted (simulated)`}
+      field="Date"
+      version={version.number}
+      changes={recordChanges(version, dateChanged)}
+    />
+  );
+}
+
+export function WasNow({ caption, field, version, changes }: { caption: string; field: string; version: number; changes: RecordChange[] }) {
   if (changes.length === 0) return null;
   return (
     <table className="was-now">
-      <caption>{version.poNumber} changed after version {version.number} was submitted (simulated)</caption>
+      <caption>{caption}</caption>
       <thead>
         <tr>
-          <th scope="col">Date</th>
-          <th scope="col">In version {version.number}</th>
+          <th scope="col">{field}</th>
+          <th scope="col">In version {version}</th>
           <th scope="col">Now</th>
         </tr>
       </thead>

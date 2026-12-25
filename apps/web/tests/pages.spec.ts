@@ -57,6 +57,12 @@ const VIEWS: Record<string, (page: Page) => Promise<unknown>> = {
   },
   'review, empty': (page) => page.goto('/#/review'),
   history: (page) => page.goto('/#/history'),
+  'AI runs': (page) => page.goto('/#/runs'),
+  'AI run delivery-1042': (page) => page.goto('/#/runs/delivery-1042'),
+  'AI run revision-rc07, with its repair': (page) => page.goto('/#/runs/revision-rc07'),
+  'AI run conflict-1048': (page) => page.goto('/#/runs/conflict-1048'),
+  'AI run no-date-1044': (page) => page.goto('/#/runs/no-date-1044'),
+  'live server': (page) => page.goto('/#/live'),
   'not found': (page) => page.goto('/#/orders/WO-9999'),
 };
 
