@@ -24,6 +24,8 @@ jobs:
         with:
           node-version-file: .node-version
       - run: npm ci
+      - name: API types match the server
+        run: npm run api:check
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run test:public
@@ -44,3 +46,35 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build:public
       - run: npm run test:e2e
+
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['127.0.0.1:5436:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5436'
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.7
+          enable-cache: false
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: uv sync --locked
+        working-directory: server
+      - name: Website against the real API and PostgreSQL
+        run: npm run test:live
