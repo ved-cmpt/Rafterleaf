@@ -43,7 +43,6 @@ def main() -> None:
         log_config=None,
         server_header=False,
         proxy_headers=False,
-        limit_concurrency=60,
         timeout_graceful_shutdown=20,
     )
 
