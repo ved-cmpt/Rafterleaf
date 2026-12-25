@@ -19,7 +19,8 @@ from .records import Project, clause_evidence, load_projects, revisions, usable_
 from .settings import EMBEDDER, OLLAMA_URL, data_files
 
 TEST_EMBEDDER = "test-hash"
-MIN_SIMILARITY = 0.45
+# Measured with all-minilm: relevant clauses score 0.53 or more, unrelated questions below 0.49.
+MIN_SIMILARITY = 0.5
 RRF_OFFSET = 60
 
 

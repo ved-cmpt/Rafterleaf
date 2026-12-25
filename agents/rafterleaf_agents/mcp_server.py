@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from collections.abc import Awaitable, Callable
 
 import mcp.types as types
@@ -50,6 +51,10 @@ async def assets_list_for_zone(project: Project, arguments: Json) -> Json:
     return {"evidence": [records.asset_evidence(project, t) for t in tags[:MAX_ROWS]]}
 
 
+def _stems(text: str) -> set[str]:
+    return {word[:4] for word in re.findall(r"[a-z]{4,}", text.lower())}
+
+
 async def documents_search(project: Project, arguments: Json) -> Json:
     """Exact document IDs are read directly. Everything else is a ranked search."""
     limit = arguments.get("limit", 3)
@@ -61,6 +66,8 @@ async def documents_search(project: Project, arguments: Json) -> Json:
             if r.authority in ("current", "conflict")
         ]
         found = [records.clause_evidence(r, c) for r in usable for c in r.document["clauses"]]
+        asked = _stems(arguments["query"])
+        found.sort(key=lambda item: -len(asked & _stems(item["fields"]["text"])))
         ranking: list[Json] = []
         mode = "exact"
     else:

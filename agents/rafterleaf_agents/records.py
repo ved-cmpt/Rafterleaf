@@ -19,6 +19,7 @@ REPO = Path(__file__).resolve().parents[2]
 SEED = REPO / "data" / "seed.json"
 
 ORDER_ID = re.compile(r"\bWO-\d{4}\b")
+DOCUMENT_ID = re.compile(r"\b[A-Z]{2}-\d{2}\b")
 CLAUSE_KEY = re.compile(r"^([A-Z]{2}-\d{2})@(\d+):p(\d+):c(\d+)$")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE = re.compile(r"(?:\+?\d{1,2}[\s.-])?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b")
