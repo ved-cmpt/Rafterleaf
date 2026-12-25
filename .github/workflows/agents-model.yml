@@ -29,15 +29,25 @@ jobs:
     outputs:
       jobs: ${{ steps.read.outputs.jobs }}
       model: ${{ steps.read.outputs.model }}
+      prompt: ${{ steps.read.outputs.prompt }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           ref: ${{ env.RAFTERLEAF_COMMIT }}
+          fetch-depth: 0
       - id: read
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
+          # The path filter looks at the whole pull request, so check this push for a new request.
+          if [ -n "$BEFORE" ] && git diff --quiet "$BEFORE" HEAD -- agents/run-request.json; then
+            echo 'jobs=[]' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           jq -e '.model as $m | ["qwen3:4b-instruct", "qwen3:1.7b"] | index($m) != null' agents/run-request.json
-          jq -r '"jobs=\(.jobs | tojson)", "model=\(.model)"' agents/run-request.json >> "$GITHUB_OUTPUT"
+          jq -e '.prompt | test("^v[12]$")' agents/run-request.json
+          jq -r '"jobs=\(.jobs | tojson)", "model=\(.model)", "prompt=\(.prompt)"' agents/run-request.json >> "$GITHUB_OUTPUT"
 
   probe:
     needs: request
@@ -72,3 +82,79 @@ jobs:
       - run: bash scripts/install_ollama.sh "$RUNNER_TEMP/ollama" qwen3:4b-instruct qwen3:1.7b all-minilm:22m
       - run: lscpu | grep -E 'Model name|^CPU\(s\)' && free -h
       - run: uv run --no-sync python -m rafterleaf_agents.probe qwen3:4b-instruct qwen3:1.7b
+
+  record:
+    needs: request
+    if: contains(fromJSON(needs.request.outputs.jobs), 'record')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: agents
+    services: *postgres
+    env:
+      MODEL: ${{ needs.request.outputs.model }}
+      PROMPT: ${{ needs.request.outputs.prompt }}
+    steps:
+      - *checkout
+      - *uv
+      - *install
+      - &ollama
+        run: bash scripts/install_ollama.sh "$RUNNER_TEMP/ollama" "$MODEL" all-minilm:22m
+      - run: uv run --no-sync python -m rafterleaf_agents.record "$MODEL" "$PROMPT" out/runs
+      - if: always()
+        run: sha256sum out/runs/*.json
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recorded-runs
+          path: agents/out/runs
+          retention-days: 7
+
+  compare-development:
+    needs: request
+    if: contains(fromJSON(needs.request.outputs.jobs), 'compare-development')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: agents
+    services: *postgres
+    env:
+      MODEL: ${{ needs.request.outputs.model }}
+    steps:
+      - *checkout
+      - *uv
+      - *install
+      - *ollama
+      - run: uv run --no-sync python -m rafterleaf_agents.compare "$MODEL" development out/development.json
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: comparison-development
+          path: agents/out/development.json
+          retention-days: 7
+
+  compare-holdout:
+    needs: request
+    if: contains(fromJSON(needs.request.outputs.jobs), 'compare-holdout')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: agents
+    services: *postgres
+    env:
+      MODEL: ${{ needs.request.outputs.model }}
+    steps:
+      - *checkout
+      - *uv
+      - *install
+      - *ollama
+      - run: uv run --no-sync python -m rafterleaf_agents.compare "$MODEL" holdout out/holdout.json
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: comparison-holdout
+          path: agents/out/holdout.json
+          retention-days: 7
