@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { PROJECT } from '../data/seed';
-import type { DraftVersion } from '../domain/workflow';
+import { recordChanges, type DraftVersion } from '../domain/workflow';
 
 export function Fields({ rows }: { rows: [label: string, value: ReactNode][] }) {
   return (
@@ -31,23 +31,53 @@ export function VersionSheet({ orderId, version }: { orderId: string; version: D
   );
 }
 
-/** What changed between two submitted versions. */
-export function Changes({ before, after }: { before: DraftVersion; after: DraftVersion }) {
+type Compared = Pick<DraftVersion, 'number' | 'equipmentTag' | 'issue' | 'request'>;
+
+/** What changed between a submitted version and a later one, or the draft being written. */
+export function Changes({ before, after, heading }: { before: Compared; after: Compared; heading?: string }) {
   const fields = [
     ['Equipment tag', before.equipmentTag, after.equipmentTag],
+    ['Issue', before.issue, after.issue],
     ['Request', before.request, after.request],
   ].filter(([, a, b]) => a !== b);
   return (
     <div className="changes">
-      <h3>Changes since version {before.number}</h3>
-      {fields.length === 0 && <p>Nothing changed.</p>}
+      <h3>{heading ?? `Changes since version ${before.number}`}</h3>
+      {fields.length === 0 && <p>Nothing changed yet.</p>}
       {fields.map(([label, a, b]) => (
         <div key={label}>
           <p><strong>{label}</strong></p>
           <p><span className="was">Before</span> <del>{a}</del></p>
-          <p><span className="was">Now</span> <ins>{b}</ins></p>
+          <p><span className="was">Now</span> <ins>{b || 'Empty'}</ins></p>
         </div>
       ))}
     </div>
+  );
+}
+
+/** The purchase order values a version was written from, beside the values now. */
+export function RecordChanges({ version, dateChanged }: { version: DraftVersion; dateChanged: boolean }) {
+  const changes = recordChanges(version, dateChanged);
+  if (changes.length === 0) return null;
+  return (
+    <table className="was-now">
+      <caption>{version.poNumber} changed after version {version.number} was submitted (simulated)</caption>
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">In version {version.number}</th>
+          <th scope="col">Now</th>
+        </tr>
+      </thead>
+      <tbody>
+        {changes.map((c) => (
+          <tr key={c.label}>
+            <th scope="row">{c.label}</th>
+            <td>{c.was}</td>
+            <td><strong>{c.now}</strong></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

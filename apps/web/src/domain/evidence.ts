@@ -1,5 +1,6 @@
 import { ASSETS, DELIVERIES, DOCUMENTS, NOTES, ORDERS } from '../data/seed';
 import type { Asset, Clause, Delivery, DocumentRevision, FieldNote, IsoDate, WorkOrder } from '../data/types';
+import { CHANGED_PO, findDelivery } from './records';
 
 /** Row 1 of every sheet is the header. */
 const FIRST_DATA_ROW = 2;
@@ -16,8 +17,8 @@ export type Source =
   | { kind: 'clause'; key: SourceKey; document: DocumentRevision; clause: Clause };
 
 export const orderKey = (id: string) => `${id}@v1:Orders:${rowNumber(ORDERS.findIndex((o) => o.id === id))}`;
-export const deliveryKey = (po: string) =>
-  `${po}@v1:Deliveries:${rowNumber(DELIVERIES.findIndex((d) => d.poNumber === po))}`;
+export const deliveryKey = ({ poNumber, version = 1 }: Delivery) =>
+  `${poNumber}@v${version}:Deliveries:${rowNumber(DELIVERIES.findIndex((d) => d.poNumber === poNumber))}`;
 export const assetKey = (tag: string) => `${tag}@v1:Assets:${rowNumber(ASSETS.findIndex((a) => a.tag === tag))}`;
 export const noteKey = (id: string) => `${id}@v1`;
 export const clauseKey = (doc: DocumentRevision, clause: Clause) =>
@@ -26,10 +27,11 @@ export const clauseKey = (doc: DocumentRevision, clause: Clause) =>
 const SOURCES: ReadonlyMap<SourceKey, Source> = new Map(
   [
     ...ORDERS.map((order, i): Source => ({ kind: 'order', key: orderKey(order.id), row: rowNumber(i), order })),
-    ...DELIVERIES.map((delivery, i): Source => ({
+    // The simulated edit is a second version of the same row, so the first version stays citable.
+    ...[...DELIVERIES, findDelivery(CHANGED_PO, true)].map((delivery): Source => ({
       kind: 'delivery',
-      key: deliveryKey(delivery.poNumber),
-      row: rowNumber(i),
+      key: deliveryKey(delivery),
+      row: rowNumber(DELIVERIES.findIndex((d) => d.poNumber === delivery.poNumber)),
       delivery,
     })),
     ...ASSETS.map((asset, i): Source => ({ kind: 'asset', key: assetKey(asset.tag), row: rowNumber(i), asset })),
@@ -51,7 +53,7 @@ export function sourceLabel(source: Source): string {
     case 'order':
       return `${source.order.id}, Orders row ${source.row}`;
     case 'delivery':
-      return `${source.delivery.poNumber}, Deliveries row ${source.row}`;
+      return `${source.delivery.poNumber}, Deliveries row ${source.row}${source.delivery.version ? ', after the change' : ''}`;
     case 'asset':
       return `${source.asset.tag}, Assets row ${source.row}`;
     case 'note':
@@ -61,13 +63,27 @@ export function sourceLabel(source: Source): string {
   }
 }
 
-/** The approved revision with the latest effective date on or before `asOf`. */
-export function currentRevision(documentId: string, asOf: IsoDate): DocumentRevision | null {
-  const eligible = DOCUMENTS.filter(
+export type RevisionResult =
+  | { status: 'none' }
+  | { status: 'current'; revision: DocumentRevision }
+  | { status: 'conflict'; revisions: DocumentRevision[] };
+
+/**
+ * The approved revision with the latest effective date on or before `asOf`.
+ * Approved revisions that share that date but differ in text are a conflict, and none is picked.
+ */
+export function currentRevision(
+  documentId: string,
+  asOf: IsoDate,
+  documents: readonly DocumentRevision[] = DOCUMENTS,
+): RevisionResult {
+  const eligible = documents.filter(
     (d) => d.documentId === documentId && d.approval === 'approved' && d.effective !== null && d.effective <= asOf,
   );
-  return eligible.reduce<DocumentRevision | null>(
-    (best, d) => (best === null || (d.effective ?? '') > (best.effective ?? '') ? d : best),
-    null,
-  );
+  const latest = eligible.map((d) => d.effective ?? '').sort().at(-1);
+  const tied = eligible.filter((d) => d.effective === latest).sort((a, b) => a.revision - b.revision);
+  const revision = tied.at(-1);
+  if (!revision) return { status: 'none' };
+  const texts = new Set(tied.map((d) => JSON.stringify(d.clauses.map((c) => [c.page, c.number, c.text]))));
+  return texts.size > 1 ? { status: 'conflict', revisions: tied } : { status: 'current', revision };
 }

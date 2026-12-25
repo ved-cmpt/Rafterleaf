@@ -1,8 +1,10 @@
 import type { ReactNode, Ref } from 'react';
-import { ASSETS, DELIVERIES, DOCUMENTS, ORDERS, TODAY } from '../data/seed';
-import type { DocumentRevision } from '../data/types';
+import { ASSETS, DOCUMENTS, ORDERS, TODAY } from '../data/seed';
+import type { Clause, DocumentRevision } from '../data/types';
 import { formatDate, formatFullDate } from '../domain/dates';
-import { currentRevision, resolveSource, rowNumber, sourceLabel, type Source, type SourceKey } from '../domain/evidence';
+import { currentRevision, resolveSource, rowNumber, sourceLabel, type RevisionResult, type Source, type SourceKey } from '../domain/evidence';
+import { currentDeliveries, findDelivery } from '../domain/records';
+import { useDemo } from './demo';
 import { STATUS_LABEL } from './labels';
 
 const blank = <span className="blank">blank</span>;
@@ -18,19 +20,20 @@ function Sheet<T>({ file, rows, columns, cited }: { file: string; rows: readonly
   const nearby = rows.map((row, i) => ({ row, n: rowNumber(i) })).filter(({ n }) => Math.abs(n - cited) <= 2);
   return (
     <div className="sheet-scroll" tabIndex={0} role="region" aria-label={`${file}, rows near ${cited}`}>
-      <table className="sheet">
+      {/* Explicit roles keep the table semantics when phones restyle rows as blocks. */}
+      <table className="sheet" role="table">
         <caption>{file}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Row</th>
-            {columns.map((c) => <th scope="col" key={c.label}>{c.label}</th>)}
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Row</th>
+            {columns.map((c) => <th scope="col" role="columnheader" key={c.label}>{c.label}</th>)}
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {nearby.map(({ row, n }) => (
-            <tr key={n} className={n === cited ? 'cited' : undefined}>
-              <th scope="row">{n}{n === cited && <span className="sr-only"> (cited row)</span>}</th>
-              {columns.map((c) => <td key={c.label}>{c.cell(row)}</td>)}
+            <tr key={n} role="row" className={n === cited ? 'cited' : undefined}>
+              <th scope="row" role="rowheader">{n}{n === cited && <span className="sr-only"> (cited row)</span>}</th>
+              {columns.map((c) => <td key={c.label} role="cell" data-label={c.label}>{c.cell(row)}</td>)}
             </tr>
           ))}
         </tbody>
@@ -39,40 +42,56 @@ function Sheet<T>({ file, rows, columns, cited }: { file: string; rows: readonly
   );
 }
 
-function revisionStatus(doc: DocumentRevision, current: DocumentRevision | null): string {
+/** One page of a document revision with the cited clause marked. */
+export function Paper({ document: doc, clause }: { document: DocumentRevision; clause: Clause }) {
+  return (
+    <article className="paper">
+      <header>
+        <span>{doc.documentId} {doc.title}</span>
+        <span className="rev">Revision {doc.revision}</span>
+      </header>
+      <ol>
+        {doc.clauses.filter((c) => c.page === clause.page).map((c) => (
+          <li key={c.number} value={c.number}>
+            {c === clause ? <mark>{c.text}</mark> : c.text}
+          </li>
+        ))}
+      </ol>
+      <footer>Page {clause.page} of {doc.pages}</footer>
+    </article>
+  );
+}
+
+const revisionsInEffect = (result: RevisionResult) =>
+  result.status === 'conflict' ? result.revisions : result.status === 'current' ? [result.revision] : [];
+
+function revisionStatus(doc: DocumentRevision, result: RevisionResult): string {
   if (doc.approval === 'draft') return 'Draft, not approved';
+  if (doc.approval === 'withdrawn') return 'Withdrawn';
   const since = doc.effective ? formatFullDate(doc.effective) : 'no date';
-  if (doc === current) return `Current, in effect since ${since}`;
-  return `Superseded, was in effect from ${since}`;
+  if (!revisionsInEffect(result).includes(doc)) return `Superseded, was in effect from ${since}`;
+  return result.status === 'conflict' ? `Approved, in effect since ${since}` : `Current, in effect since ${since}`;
 }
 
 function ClauseView({ source }: { source: Extract<Source, { kind: 'clause' }> }) {
   const { document: doc, clause } = source;
-  const current = currentRevision(doc.documentId, TODAY);
-  const older = DOCUMENTS.filter((d) => d.documentId === doc.documentId && d !== doc);
+  const result = currentRevision(doc.documentId, TODAY);
+  const inEffect = revisionsInEffect(result);
+  const others = DOCUMENTS.filter((d) => d.documentId === doc.documentId && d !== doc);
+  const use = (d: DocumentRevision) => {
+    if (!inEffect.includes(d)) return 'was not used';
+    return result.status === 'conflict' ? 'is also in effect' : 'is the one in use';
+  };
   return (
     <>
-      <article className="paper">
-        <header>
-          <span>{doc.documentId} {doc.title}</span>
-          <span className="rev">Revision {doc.revision}</span>
-        </header>
-        <ol>
-          {doc.clauses.filter((c) => c.page === clause.page).map((c) => (
-            <li key={c.number} value={c.number}>
-              {c === clause ? <mark>{c.text}</mark> : c.text}
-            </li>
-          ))}
-        </ol>
-        <footer>Page {clause.page} of {doc.pages}</footer>
-      </article>
-      <p className="source-note">{revisionStatus(doc, current)}.</p>
-      {older.map((d) => {
-        const before = d.clauses.find((c) => c.number === clause.number);
+      <Paper document={doc} clause={clause} />
+      <p className="source-note">{revisionStatus(doc, result)}.</p>
+      {others.map((d) => {
+        const same = d.clauses.find((c) => c.number === clause.number);
         return (
           <div key={d.revision} className="older">
-            <p><strong>Revision {d.revision} was not used.</strong> {revisionStatus(d, current)}.</p>
-            {before && <p>Its clause {before.number} said: <q>{before.text}</q></p>}
+            <p><strong>Revision {d.revision} {use(d)}.</strong> {revisionStatus(d, result)}.</p>
+            {same && <p>Its clause {same.number} {inEffect.includes(d) ? 'says' : 'said'}: <q>{same.text}</q></p>}
           </div>
         );
       })}
@@ -80,23 +99,35 @@ function ClauseView({ source }: { source: Extract<Source, { kind: 'clause' }> })
   );
 }
 
+function DeliveryView({ source }: { source: Extract<Source, { kind: 'delivery' }> }) {
+  const { dateChanged } = useDemo().state;
+  const { delivery } = source;
+  const rows = currentDeliveries(dateChanged).map((d) => (d.poNumber === delivery.poNumber ? delivery : d));
+  const replaced = dateChanged && delivery !== findDelivery(delivery.poNumber, true);
+  return (
+    <>
+      <Sheet
+        file="Purchase orders, Deliveries sheet"
+        rows={rows}
+        cited={source.row}
+        columns={[
+          { label: 'PO', cell: (d) => d.poNumber },
+          { label: 'Item', cell: (d) => d.item },
+          { label: 'Required', cell: (d) => date(d.required) },
+          { label: 'Expected', cell: (d) => date(d.expected) },
+          { label: 'Received', cell: (d) => date(d.received) },
+        ]}
+      />
+      {replaced && <p className="source-note">This is the row before the simulated change.</p>}
+      {delivery.version && <p className="source-note">This is the row after the simulated change.</p>}
+    </>
+  );
+}
+
 function SourceView({ source }: { source: Source }) {
   switch (source.kind) {
     case 'delivery':
-      return (
-        <Sheet
-          file="Purchase orders, Deliveries sheet"
-          rows={DELIVERIES}
-          cited={source.row}
-          columns={[
-            { label: 'PO', cell: (d) => d.poNumber },
-            { label: 'Item', cell: (d) => d.item },
-            { label: 'Required', cell: (d) => date(d.required) },
-            { label: 'Expected', cell: (d) => date(d.expected) },
-            { label: 'Received', cell: (d) => date(d.received) },
-          ]}
-        />
-      );
+      return <DeliveryView source={source} />;
     case 'order':
       return (
         <Sheet

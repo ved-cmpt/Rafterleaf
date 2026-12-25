@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { PROJECT } from '../data/seed';
 import { formatDate } from '../domain/dates';
-import { ALL_FINDINGS, needsAttention, type Finding } from '../domain/findings';
+import { allFindings, needsAttention, type Finding } from '../domain/findings';
+import { currentDeliveries } from '../domain/records';
+import { CaseList } from '../ui/CaseList';
 import { useDemo } from '../ui/demo';
 import { FOLLOW_UP_LABEL, STATUS_LABEL } from '../ui/labels';
 import { Page } from '../ui/Page';
@@ -28,7 +30,8 @@ export function Orders() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const text = query.trim().toLowerCase();
-  const rows = ALL_FINDINGS.filter(
+  const findings = allFindings(currentDeliveries(state.dateChanged));
+  const rows = findings.filter(
     (f) =>
       FILTERS[filter].test(f) &&
       [f.order.id, f.order.title, f.order.poNumber ?? '', f.order.equipmentTag ?? ''].some((v) => v.toLowerCase().includes(text)),
@@ -37,11 +40,13 @@ export function Orders() {
   return (
     <Page title="Work orders" heading={`${PROJECT.name} work orders`}>
       {state.notice?.includes('reset') && <p className="notice">{state.notice}</p>}
-      <Link to="/orders/WO-1042" className="start">
-        <span>Start here</span>
-        <strong>What is holding up WO-1042?</strong>
-      </Link>
+      <section className="guided">
+        <h2>Guided cases</h2>
+        <p>Four questions with four kinds of result. Start with the first one.</p>
+        <CaseList />
+      </section>
 
+      <h2 className="list-title">All work orders</h2>
       <div className="tools">
         <label className="search">
           <span>Search by order, purchase order or tag</span>
@@ -52,13 +57,13 @@ export function Orders() {
           {(Object.keys(FILTERS) as Filter[]).map((key) => (
             <label key={key}>
               <input type="radio" name="filter" checked={filter === key} onChange={() => setFilter(key)} />
-              <span>{FILTERS[key].label} ({ALL_FINDINGS.filter(FILTERS[key].test).length})</span>
+              <span>{FILTERS[key].label} ({findings.filter(FILTERS[key].test).length})</span>
             </label>
           ))}
         </fieldset>
       </div>
 
-      <p className="sr-only" role="status">{rows.length} of {ALL_FINDINGS.length} work orders shown</p>
+      <p className="sr-only" role="status">{rows.length} of {findings.length} work orders shown</p>
       {rows.length === 0 ? (
         <div className="empty">
           <p>No work orders match.</p>

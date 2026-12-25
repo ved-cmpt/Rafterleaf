@@ -5,7 +5,8 @@ import { formatDate } from '../domain/dates';
 import { findingFor, findOrder, followUpRule } from '../domain/findings';
 import { resolveSource, sourceLabel } from '../domain/evidence';
 import { DEMO_LABEL, PRODUCT_BENEFIT, PRODUCT_NAME, SOURCE_URL } from '../product';
-import { Answer, findingSources, leadSource, WithEvidence } from '../ui/Investigation';
+import { Answer, findingHeading, findingSources, leadSource, WithEvidence } from '../ui/Investigation';
+import { CaseList } from '../ui/CaseList';
 import { STATUS_LABEL } from '../ui/labels';
 import { SkipLink } from '../ui/SkipLink';
 import { Wordmark } from '../ui/Wordmark';
@@ -94,10 +95,31 @@ export function Landing() {
                 sources={findingSources(finding)}
                 initial={leadSource(finding)}
                 level="h3"
-                main={(open, selected) => <Answer finding={finding} open={open} selected={selected} level="h3" />}
+                main={(open, selected) => (
+                  <Answer
+                    heading={findingHeading(finding)}
+                    claims={finding.claims}
+                    limits={finding.limits}
+                    open={open}
+                    selected={selected}
+                    level="h3"
+                  />
+                )}
               />
             </div>
           </div>
+        </section>
+
+        <section className="wrap guided">
+          <h2>Four questions, four kinds of result</h2>
+          <p className="intro">
+            Records can be complete, out of date, contradictory or silent. {PRODUCT_NAME} says which, and shows why.
+          </p>
+          <CaseList />
+          <p>
+            The <Link to="/report">weekly report</Link> counts deliveries and reviews for the same project, and every count
+            opens its records.
+          </p>
         </section>
 
         <section className="wrap steps">
