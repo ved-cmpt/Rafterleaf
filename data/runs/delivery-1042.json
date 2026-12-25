@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "runId": "delivery-1042-51754396412-1",
+  "caseId": "delivery-1042",
+  "question": "What is holding up WO-1042?",
+  "orderId": "WO-1042",
+  "status": "needs_input",
+  "claims": [
+    {
+      "text": "The required delivery date for the pump seal kit is 2027-05-17, the expected delivery date is 2027-05-21, and the difference is 4 calendar days.",
+      "sources": [
+        "PO-318@v1:Deliveries:8"
+      ]
+    },
+    {
+      "text": "No receipt for the pump seal kit has been recorded.",
+      "sources": [
+        "PO-318@v1:Deliveries:8"
+      ]
+    },
+    {
+      "text": "A delivery follow-up must include the purchase order number and equipment tag.",
+      "sources": [
+        "RC-07@3:p2:c4"
+      ]
+    }
+  ],
+  "missingFields": [
+    "equipment_tag"
+  ],
+  "followUpQuestion": "What is the equipment tag for the pump seal in WO-1042?",
+  "steps": [
+    {
+      "n": 1,
+      "kind": "model",
+      "name": "choose_intent",
+      "outcome": "ok",
+      "ms": 11261,
+      "sources": []
+    },
+    {
+      "n": 2,
+      "kind": "kernel",
+      "name": "plan_reads",
+      "outcome": "ok",
+      "ms": 0,
+      "sources": []
+    },
+    {
+      "n": 3,
+      "kind": "mcp",
+      "name": "orders.get",
+      "outcome": "ok",
+      "ms": 6,
+      "sources": [
+        "WO-1042@v1:Orders:5",
+        "FN-41@v1"
+      ]
+    },
+    {
+      "n": 4,
+      "kind": "a2a",
+      "name": "delivery_variance",
+      "outcome": "ok",
+      "ms": 32,
+      "sources": [
+        "PO-318@v1:Deliveries:8"
+      ]
+    },
+    {
+      "n": 5,
+      "kind": "mcp",
+      "name": "documents.search",
+      "outcome": "ok",
+      "ms": 72,
+      "sources": [
+        "RC-07@3:p2:c4"
+      ]
+    },
+    {
+      "n": 6,
+      "kind": "mcp",
+      "name": "assets.list_for_zone",
+      "outcome": "ok",
+      "ms": 4,
+      "sources": [
+        "P-204@v1:Assets:5",
+        "P-205@v1:Assets:6"
+      ]
+    },
+    {
+      "n": 7,
+      "kind": "model",
+      "name": "write_answer",
+      "outcome": "ok",
+      "ms": 65329,
+      "sources": [
+        "PO-318@v1:Deliveries:8",
+        "RC-07@3:p2:c4"
+      ]
+    },
+    {
+      "n": 8,
+      "kind": "validation",
+      "name": "check_answer",
+      "outcome": "ok",
+      "ms": 2,
+      "sources": []
+    }
+  ],
+  "model": {
+    "name": "qwen3:4b-instruct",
+    "digest": "sha256:0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "embeddingModel": {
+    "name": "all-minilm:22m",
+    "digest": "sha256:1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef"
+  },
+  "promptVersion": "v2",
+  "recordedAt": "2026-12-25T08:23:15Z",
+  "commit": "057c1d08646cb0cf816b8f031ac3de79aa11d17a",
+  "workflowRunUrl": "https://github.com/ved-cmpt/Rafterleaf/actions/runs/51754396412",
+  "durationMs": 76710
+}

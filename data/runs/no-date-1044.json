@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "runId": "no-date-1044-51754396412-1",
+  "caseId": "no-date-1044",
+  "question": "When will the valve actuator for WO-1044 arrive?",
+  "orderId": "WO-1044",
+  "status": "insufficient_evidence",
+  "claims": [
+    {
+      "text": "The expected delivery date for the valve actuator is not recorded.",
+      "sources": [
+        "PO-319@v1:Deliveries:9"
+      ]
+    },
+    {
+      "text": "The required delivery date for the valve actuator is 2027-05-19.",
+      "sources": [
+        "PO-319@v1:Deliveries:9"
+      ]
+    }
+  ],
+  "missingFields": [
+    "expected_delivery_date"
+  ],
+  "followUpQuestion": "Is there a recorded expected delivery date for the valve actuator in PO-319@v1:Deliveries:9?",
+  "steps": [
+    {
+      "n": 1,
+      "kind": "model",
+      "name": "choose_intent",
+      "outcome": "ok",
+      "ms": 7833,
+      "sources": []
+    },
+    {
+      "n": 2,
+      "kind": "kernel",
+      "name": "plan_reads",
+      "outcome": "ok",
+      "ms": 0,
+      "sources": []
+    },
+    {
+      "n": 3,
+      "kind": "mcp",
+      "name": "orders.get",
+      "outcome": "ok",
+      "ms": 4,
+      "sources": [
+        "WO-1044@v1:Orders:7",
+        "FN-42@v1"
+      ]
+    },
+    {
+      "n": 4,
+      "kind": "a2a",
+      "name": "delivery_variance",
+      "outcome": "ok",
+      "ms": 24,
+      "sources": [
+        "PO-319@v1:Deliveries:9"
+      ]
+    },
+    {
+      "n": 5,
+      "kind": "model",
+      "name": "write_answer",
+      "outcome": "ok",
+      "ms": 50358,
+      "sources": [
+        "PO-319@v1:Deliveries:9"
+      ]
+    },
+    {
+      "n": 6,
+      "kind": "validation",
+      "name": "check_answer",
+      "outcome": "ok",
+      "ms": 0,
+      "sources": []
+    }
+  ],
+  "model": {
+    "name": "qwen3:4b-instruct",
+    "digest": "sha256:0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "embeddingModel": {
+    "name": "all-minilm:22m",
+    "digest": "sha256:1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef"
+  },
+  "promptVersion": "v2",
+  "recordedAt": "2026-12-25T08:26:09Z",
+  "commit": "057c1d08646cb0cf816b8f031ac3de79aa11d17a",
+  "workflowRunUrl": "https://github.com/ved-cmpt/Rafterleaf/actions/runs/51754396412",
+  "durationMs": 58222
+}
