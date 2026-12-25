@@ -1,1 +1,1 @@
-{ "id": 6, "jobs": ["record", "compare-development"], "model": "qwen3:4b-instruct", "prompt": "v2" }
+{ "id": 7, "jobs": ["record", "compare-development"], "model": "qwen3:4b-instruct", "prompt": "v2" }
