@@ -18,8 +18,11 @@
     "test:e2e": "npm run test:e2e -w apps/web",
     "build:public": "npm run build -w apps/web",
     "preview:public": "npm run preview -w apps/web",
+    "test:live": "npm run test:live -w apps/web",
+    "api:types": "node scripts/api-types.mjs",
+    "api:check": "node scripts/api-types.mjs --check",
     "scan": "node scripts/scan.mjs",
-    "check:public": "npm run typecheck && npm run lint && npm run test:public && npm run build:public && npm run scan"
+    "check:public": "npm run api:check && npm run typecheck && npm run lint && npm run test:public && npm run build:public && npm run scan"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
