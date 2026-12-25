@@ -1,0 +1,169 @@
+"""Plain Python decisions: status, precomputed facts, missing fields and required sources."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date
+from typing import cast
+
+from .contract import FieldName, Status
+from .records import Json, variance
+
+FIELD_PHRASES: dict[FieldName, tuple[str, str]] = {
+    "purchase_order_number": ("purchase order number", "poNumber"),
+    "equipment_tag": ("equipment tag", "equipmentTag"),
+}
+RESPONSE_FIELDS = {
+    "claims": "Up to five factual sentences, each with the source keys that support it.",
+    "missingFields": "Names in requiredFields whose value is null. Otherwise an empty list.",
+    "followUpQuestion": "One question for the coordinator when something is missing, or null.",
+}
+
+
+@dataclass
+class Findings:
+    """Everything the model may see and everything the checker holds it to."""
+
+    question: str
+    intent: str
+    today: date
+    status: Status
+    order_id: str | None = None
+    evidence: dict[str, Json] = field(default_factory=dict)
+    facts: Json = field(default_factory=dict)
+    required_fields: dict[str, str | None] = field(default_factory=dict)
+    must_cite: list[list[str]] = field(default_factory=list)
+
+    @property
+    def missing(self) -> list[FieldName]:
+        return [cast(FieldName, k) for k, v in self.required_fields.items() if v is None]
+
+    @property
+    def order(self) -> Json | None:
+        orders = (e["fields"] for e in self.evidence.values() if e["kind"] == "order")
+        return next(orders, None)
+
+    def payload(self) -> Json:
+        """Structured input for the model. Instructions are sent separately."""
+        return {
+            "question": self.question,
+            "intent": self.intent,
+            "today": self.today.isoformat(),
+            "facts": self.facts,
+            "requiredFields": self.required_fields,
+            "evidence": list(self.evidence.values()),
+            "allowedSources": list(self.evidence),
+            "responseFields": RESPONSE_FIELDS,
+        }
+
+
+def describe_variance(kind: str, days: int | None) -> str:
+    if days is None:
+        return "unknown"
+    what = "received" if kind == "actual" else "expected"
+    if days == 0:
+        return f"{what} on the required date"
+    unit = "day" if abs(days) == 1 else "days"
+    return (
+        f"{what} {abs(days)} calendar {unit} {'after' if days > 0 else 'before'} the required date"
+    )
+
+
+def delivery_facts(item: Json) -> Json:
+    fields = item["fields"]
+    kind, days = variance(fields)
+    return {
+        "required": fields["required"],
+        "expected": fields["expected"] or "not recorded",
+        "received": fields["received"] or "no receipt recorded",
+        "difference": describe_variance(kind, days),
+        "source": item["source"],
+    }
+
+
+def by_kind(items: list[Json], kind: str) -> list[Json]:
+    return [i for i in items if i["kind"] == kind]
+
+
+def decide(
+    question: str,
+    intent: str,
+    today: date,
+    order_id: str | None,
+    items: list[Json],
+    weekly: Json | None = None,
+) -> Findings:
+    """Choose the status from the records alone. The model has no say in it."""
+    found = Findings(question, intent, today, "insufficient_evidence", order_id)
+    found.evidence = {i["source"]: i for i in items}
+    orders, deliveries = by_kind(items, "order"), by_kind(items, "delivery")
+    clauses = by_kind(items, "clause")
+    found.must_cite = [list(found.evidence)] if items else []
+    if deliveries:
+        found.facts["delivery"] = delivery_facts(deliveries[0])
+
+    if intent == "delivery_blocker" and orders and clauses:
+        _decide_blocker(found, orders[0], deliveries, clauses[0])
+    elif intent == "delivery_date" and deliveries:
+        fields = deliveries[0]["fields"]
+        known = fields["received"] or fields["expected"]
+        found.required_fields = {"expected_delivery_date": known}
+        found.status = "answered" if known else "insufficient_evidence"
+        found.must_cite = [[deliveries[0]["source"]]]
+    elif intent == "procedure_or_instruction" and clauses:
+        _decide_procedure(found, clauses)
+    elif intent == "weekly_counts" and weekly:
+        found.status = "answered"
+        found.facts["week"] = {
+            "from": weekly["weekStart"],
+            "to": weekly["weekEnd"],
+            "counts": {k: m for k, m in weekly["metrics"].items() if m["count"]},
+        }
+    return found
+
+
+def _decide_blocker(found: Findings, order: Json, deliveries: list[Json], clause: Json) -> None:
+    """A follow-up needs whatever the current procedure lists, so the list comes from its text."""
+    text = clause["fields"]["text"].lower()
+    found.required_fields = {
+        name: order["fields"][column]
+        for name, (phrase, column) in FIELD_PHRASES.items()
+        if phrase in text
+    }
+    found.status = "needs_input" if found.missing else "answered"
+    subject = deliveries[0] if deliveries else order
+    found.must_cite = [[subject["source"]], [clause["source"]]]
+
+
+def _decide_procedure(found: Findings, clauses: list[Json]) -> None:
+    conflicting = [c for c in clauses if c["authority"] == "conflict"]
+    if conflicting:
+        found.status = "conflict"
+        document = conflicting[0]["fields"]
+        found.facts["conflict"] = {
+            "documentId": document["documentId"],
+            "revisions": sorted({c["fields"]["revision"] for c in conflicting}),
+            "problem": "Both revisions are approved with the same effective date, "
+            "but their text differs. A person must decide.",
+        }
+        found.must_cite = [[c["source"]] for c in conflicting]
+        return
+    found.status = "answered"
+    current = next(c for c in clauses if c["authority"] == "current")
+    old = [c for c in clauses if c["authority"] == "superseded"]
+    found.must_cite = [[current["source"]], *([c["source"]] for c in old)]
+    found.facts["revision"] = {
+        "documentId": current["fields"]["documentId"],
+        "currentRevision": current["fields"]["revision"],
+        "effective": current["fields"]["effective"],
+        "notUsed": [
+            {
+                "revision": c["fields"]["revision"],
+                "effective": c["fields"]["effective"],
+                "reason": f"superseded by revision {current['fields']['revision']}, "
+                "which took effect later",
+                "source": c["source"],
+            }
+            for c in old
+        ],
+    }
