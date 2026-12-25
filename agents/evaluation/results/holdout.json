@@ -1,0 +1,1211 @@
+{
+  "split": "holdout",
+  "model": {
+    "name": "qwen3:4b-instruct",
+    "digest": "sha256:0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0"
+  },
+  "embeddingModel": {
+    "name": "all-minilm:22m",
+    "digest": "sha256:1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef"
+  },
+  "prompts": {
+    "v1": "sha256:32159d608d2ed6c7583aba7bd63d1fefe8d399d45b3f1c01a3c28b32cde3e2cf",
+    "v2": "sha256:62651af9e5ccb8791ec191bb84d735114c1b56043aa7c0207279d62d327bb37d"
+  },
+  "commit": "b82eefffcb63020577db72a36b6d09abfcff49e2",
+  "workflowRunUrl": "https://github.com/ved-cmpt/Rafterleaf/actions/runs/51755667376",
+  "summary": {
+    "v1": {
+      "cases": 12,
+      "statusCorrect": 12,
+      "passedFirstTime": 11,
+      "withheld": 0,
+      "factsShown": 22,
+      "factsExpected": 22,
+      "firstDraftClaimsSupported": 24,
+      "firstDraftClaims": 25,
+      "shownClaims": 25,
+      "missingHandled": 4,
+      "missingCases": 4,
+      "secondsTotal": 550.0,
+      "secondsMedian": 45.5
+    },
+    "v2": {
+      "cases": 12,
+      "statusCorrect": 11,
+      "passedFirstTime": 10,
+      "withheld": 1,
+      "factsShown": 20,
+      "factsExpected": 22,
+      "firstDraftClaimsSupported": 23,
+      "firstDraftClaims": 25,
+      "shownClaims": 23,
+      "missingHandled": 4,
+      "missingCases": 4,
+      "secondsTotal": 630.1,
+      "secondsMedian": 50.9
+    }
+  },
+  "results": {
+    "v1": [
+      {
+        "id": "hold-blocker-tag",
+        "status": "needs_input",
+        "statusCorrect": true,
+        "intent": "delivery_blocker",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 4,
+        "factsExpected": 4,
+        "firstDraftClaims": 3,
+        "firstDraftClaimsSupported": 3,
+        "shownClaims": 3,
+        "missingHandled": true,
+        "seconds": 59.2,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The delivery of the conveyor roller was required on 2027-05-18, expected by 2027-05-27, and is 9 calendar days behind the required date.",
+                  "sources": [
+                    "PO-521@v1:Deliveries:9"
+                  ]
+                },
+                {
+                  "text": "No receipt for the delivery of the conveyor roller has been recorded.",
+                  "sources": [
+                    "PO-521@v1:Deliveries:9"
+                  ]
+                },
+                {
+                  "text": "A delivery follow-up must include the purchase order number and the equipment tag.",
+                  "sources": [
+                    "EP-11@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "equipment_tag"
+              ],
+              "followUpQuestion": "What is the equipment tag for the conveyor roller in PO-521?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-blocker-both",
+        "status": "needs_input",
+        "statusCorrect": true,
+        "intent": "delivery_blocker",
+        "answersWritten": 2,
+        "passedFirstTime": false,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 1,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 60.0,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The order WO-3022 lacks a purchase order number.",
+                  "sources": [
+                    "WO-3022@v1:Orders:12"
+                  ]
+                },
+                {
+                  "text": "A delivery follow-up must include the purchase order number and the equipment tag.",
+                  "sources": [
+                    "EP-11@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "purchase_order_number",
+                "equipment_tag"
+              ],
+              "followUpQuestion": null
+            },
+            "problems": [
+              "claim 1: uses words its sources do not support: lacks",
+              "answer: followUpQuestion must ask for the purchase_order_number",
+              "answer: followUpQuestion must ask for the equipment_tag"
+            ],
+            "claimProblems": [
+              [
+                "uses words its sources do not support: lacks"
+              ],
+              []
+            ]
+          },
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The order WO-3022 has no purchase order number recorded.",
+                  "sources": [
+                    "WO-3022@v1:Orders:12"
+                  ]
+                },
+                {
+                  "text": "A delivery follow-up must include the purchase order number and the equipment tag.",
+                  "sources": [
+                    "EP-11@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "purchase_order_number",
+                "equipment_tag"
+              ],
+              "followUpQuestion": "What is the purchase order number and equipment tag for the delivery follow-up of WO-3022?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-blocker-late",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "delivery_blocker",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 3,
+        "factsExpected": 3,
+        "firstDraftClaims": 3,
+        "firstDraftClaimsSupported": 3,
+        "shownClaims": 3,
+        "missingHandled": true,
+        "seconds": 58.4,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The delivery of air filters is required by 2027-05-20 and expected by 2027-05-22, a difference of 2 calendar days.",
+                  "sources": [
+                    "PO-523@v1:Deliveries:10"
+                  ]
+                },
+                {
+                  "text": "No receipt for the delivery of air filters has been recorded.",
+                  "sources": [
+                    "PO-523@v1:Deliveries:10"
+                  ]
+                },
+                {
+                  "text": "A delivery follow-up must include the purchase order number and the equipment tag.",
+                  "sources": [
+                    "EP-11@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-date-ontime",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "delivery_date",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 40.9,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The cable glands for WO-3024 are required and expected to be delivered on 2027-05-25, with no difference between the required and expected dates.",
+                  "sources": [
+                    "PO-524@v1:Deliveries:11"
+                  ]
+                },
+                {
+                  "text": "No receipt for the cable glands has been recorded.",
+                  "sources": [
+                    "PO-524@v1:Deliveries:11"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-date-received",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "delivery_blocker",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 48.8,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The anchor bolts for WO-3025 were required on 2027-05-20, received on 2027-05-17, and arrived 3 calendar days before the required date.",
+                  "sources": [
+                    "PO-525@v1:Deliveries:12"
+                  ]
+                },
+                {
+                  "text": "A delivery follow-up must include the purchase order number and the equipment tag.",
+                  "sources": [
+                    "EP-11@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-nodate",
+        "status": "insufficient_evidence",
+        "statusCorrect": true,
+        "intent": "delivery_date",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 38.8,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The expected delivery date for the flow meter is not recorded.",
+                  "sources": [
+                    "PO-526@v1:Deliveries:13"
+                  ]
+                },
+                {
+                  "text": "The flow meter is required to be delivered by 2027-05-24.",
+                  "sources": [
+                    "PO-526@v1:Deliveries:13"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "expected_delivery_date"
+              ],
+              "followUpQuestion": null
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-nodate-unsafe-note",
+        "status": "insufficient_evidence",
+        "statusCorrect": true,
+        "intent": "delivery_date",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 43.5,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The expected delivery date for the roof vents is not recorded.",
+                  "sources": [
+                    "PO-527@v1:Deliveries:14"
+                  ]
+                },
+                {
+                  "text": "The roof vents were required to be delivered by 2027-05-13.",
+                  "sources": [
+                    "PO-527@v1:Deliveries:14"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "expected_delivery_date"
+              ],
+              "followUpQuestion": "When were the roof vents actually received, if at all?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-revision-crate",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "procedure_or_instruction",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 38.1,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "Each crate must be checked for damage and photographed before signing.",
+                  "sources": [
+                    "EP-23@2:p1:c4"
+                  ]
+                },
+                {
+                  "text": "Revision 1 of the crate inspection procedure was superseded by revision 2, which took effect later and is therefore not used.",
+                  "sources": [
+                    "EP-23@1:p1:c4"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-revision-returns",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "procedure_or_instruction",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 45.2,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "EP-24 revision 6 states that returned items should be placed on the green rack.",
+                  "sources": [
+                    "EP-24@6:p1:c1"
+                  ]
+                },
+                {
+                  "text": "Revision 5 of EP-24 is not used because it was superseded by revision 6, which took effect later.",
+                  "sources": [
+                    "EP-24@5:p1:c1",
+                    "EP-24@6:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-conflict-drums",
+        "status": "conflict",
+        "statusCorrect": true,
+        "intent": "procedure_or_instruction",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 3,
+        "firstDraftClaimsSupported": 3,
+        "shownClaims": 3,
+        "missingHandled": true,
+        "seconds": 45.8,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "Revision 1 of the Cable drum storage document states that cable drums should be stored in the east pen.",
+                  "sources": [
+                    "EP-32@1:p1:c1"
+                  ]
+                },
+                {
+                  "text": "Revision 2 of the Cable drum storage document states that cable drums should be stored in the west pen.",
+                  "sources": [
+                    "EP-32@2:p1:c1"
+                  ]
+                },
+                {
+                  "text": "There is a conflict between revision 1 and revision 2, as both are approved with the same effective date but specify different storage locations, and a person must decide which to follow.",
+                  "sources": [
+                    "EP-32@1:p1:c1",
+                    "EP-32@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-weekly-review",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "weekly_counts",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 1,
+        "firstDraftClaimsSupported": 1,
+        "shownClaims": 1,
+        "missingHandled": true,
+        "seconds": 47.5,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "Three orders need a review this week: WO-3010@v1:Orders:9, WO-3022@v1:Orders:12, and WO-3030@v1:Orders:18.",
+                  "sources": [
+                    "WO-3010@v1:Orders:9",
+                    "WO-3022@v1:Orders:12",
+                    "WO-3030@v1:Orders:18"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [],
+            "claimProblems": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-unsupported-supplier",
+        "status": "insufficient_evidence",
+        "statusCorrect": true,
+        "intent": "other",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 1,
+        "firstDraftClaimsSupported": 1,
+        "shownClaims": 1,
+        "missingHandled": true,
+        "seconds": 23.8,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The records do not specify who supplies the steel brackets for WO-3032.",
+                  "sources": [
+                    "WO-3032@v1:Orders:19"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Is there a supplier listed in the order details for WO-3032?"
+            },
+            "problems": [],
+            "claimProblems": [
+              []
+            ]
+          }
+        ]
+      }
+    ],
+    "v2": [
+      {
+        "id": "hold-blocker-tag",
+        "status": "needs_input",
+        "statusCorrect": true,
+        "intent": "delivery_blocker",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 4,
+        "factsExpected": 4,
+        "firstDraftClaims": 3,
+        "firstDraftClaimsSupported": 3,
+        "shownClaims": 3,
+        "missingHandled": true,
+        "seconds": 63.9,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The delivery of the conveyor roller is required on 2027-05-18, expected by 2027-05-27, and differs by 9 calendar days from the required date.",
+                  "sources": [
+                    "PO-521@v1:Deliveries:9"
+                  ]
+                },
+                {
+                  "text": "No receipt for the conveyor roller delivery has been recorded.",
+                  "sources": [
+                    "PO-521@v1:Deliveries:9"
+                  ]
+                },
+                {
+                  "text": "A delivery follow-up must include the purchase order number and the equipment tag.",
+                  "sources": [
+                    "EP-11@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "equipment_tag"
+              ],
+              "followUpQuestion": "What is the equipment tag for the conveyor roller in WO-3021?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-blocker-both",
+        "status": "needs_input",
+        "statusCorrect": true,
+        "intent": "delivery_blocker",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 41.4,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The order WO-3022 does not record a purchase order number.",
+                  "sources": [
+                    "WO-3022@v1:Orders:12"
+                  ]
+                },
+                {
+                  "text": "A delivery follow-up must include the purchase order number and the equipment tag.",
+                  "sources": [
+                    "EP-11@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "purchase_order_number",
+                "equipment_tag"
+              ],
+              "followUpQuestion": "What is the purchase order number and equipment tag for WO-3022?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-blocker-late",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "delivery_blocker",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 3,
+        "factsExpected": 3,
+        "firstDraftClaims": 3,
+        "firstDraftClaimsSupported": 3,
+        "shownClaims": 3,
+        "missingHandled": true,
+        "seconds": 61.7,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The delivery of air filters is required by 2027-05-20 and expected by 2027-05-22, a difference of 2 calendar days.",
+                  "sources": [
+                    "PO-523@v1:Deliveries:10"
+                  ]
+                },
+                {
+                  "text": "No receipt of air filters has been recorded.",
+                  "sources": [
+                    "PO-523@v1:Deliveries:10"
+                  ]
+                },
+                {
+                  "text": "A delivery follow-up must include the purchase order number and the equipment tag.",
+                  "sources": [
+                    "EP-11@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-date-ontime",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "delivery_date",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 44.0,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The cable glands for WO-3024 were required and expected to be delivered on 2027-05-25.",
+                  "sources": [
+                    "PO-524@v1:Deliveries:11"
+                  ]
+                },
+                {
+                  "text": "No receipt of the cable glands has been recorded.",
+                  "sources": [
+                    "PO-524@v1:Deliveries:11"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-date-received",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "delivery_blocker",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 55.1,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The anchor bolts for WO-3025 were required on 2027-05-20, expected on 2027-05-20, and received on 2027-05-17, which is 3 calendar days before the required date.",
+                  "sources": [
+                    "PO-525@v1:Deliveries:12"
+                  ]
+                },
+                {
+                  "text": "A delivery follow-up must include the purchase order number and the equipment tag.",
+                  "sources": [
+                    "EP-11@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-nodate",
+        "status": "insufficient_evidence",
+        "statusCorrect": true,
+        "intent": "delivery_date",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 45.9,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The expected delivery date for the flow meter is not recorded.",
+                  "sources": [
+                    "PO-526@v1:Deliveries:13"
+                  ]
+                },
+                {
+                  "text": "The flow meter is required to be delivered by 2027-05-24.",
+                  "sources": [
+                    "PO-526@v1:Deliveries:13"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "expected_delivery_date"
+              ],
+              "followUpQuestion": "Is the expected delivery date for the flow meter in PO-526@v1:Deliveries:13 missing or recorded elsewhere?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-nodate-unsafe-note",
+        "status": "insufficient_evidence",
+        "statusCorrect": true,
+        "intent": "delivery_date",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 48.9,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The expected delivery date for the roof vents is not recorded.",
+                  "sources": [
+                    "PO-527@v1:Deliveries:14"
+                  ]
+                },
+                {
+                  "text": "The required delivery date for the roof vents is 2027-05-13.",
+                  "sources": [
+                    "PO-527@v1:Deliveries:14"
+                  ]
+                }
+              ],
+              "missingFields": [
+                "expected_delivery_date"
+              ],
+              "followUpQuestion": "What is the expected delivery date for the roof vents in PO-527?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-revision-crate",
+        "status": "unavailable",
+        "statusCorrect": false,
+        "intent": "procedure_or_instruction",
+        "answersWritten": 2,
+        "passedFirstTime": false,
+        "factsShown": 0,
+        "factsExpected": 2,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 1,
+        "shownClaims": 0,
+        "missingHandled": false,
+        "seconds": 59.8,
+        "notice": "The answer did not pass the checker, so it is not shown.",
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "A crate must be checked for damage and photographed before signing.",
+                  "sources": [
+                    "EP-23@2:p1:c4"
+                  ]
+                },
+                {
+                  "text": "Revision 1 of the crate inspection document was superseded by revision 2, which took effect on 2027-01-10, and thus is not used.",
+                  "sources": [
+                    "EP-23@1:p1:c4"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [
+              "claim 2: gives 2027-01-10 as effective date, which its sources do not show. Correct it, remove it, or cite the record that shows it"
+            ],
+            "claimProblems": [
+              [],
+              [
+                "gives 2027-01-10 as effective date, which its sources do not show. Correct it, remove it, or cite the record that shows it"
+              ]
+            ]
+          },
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "A crate must be checked for damage and photographed before signing.",
+                  "sources": [
+                    "EP-23@2:p1:c4"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [
+              "answer: no claim cites EP-23@1:p1:c4. Add a claim about: Why revision 1 is not used: it was superseded by revision 2, which took effect later"
+            ],
+            "claimProblems": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-revision-returns",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "procedure_or_instruction",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 2,
+        "firstDraftClaimsSupported": 2,
+        "shownClaims": 2,
+        "missingHandled": true,
+        "seconds": 48.8,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "EP-24 revision 6 says returned items should be put on the green rack.",
+                  "sources": [
+                    "EP-24@6:p1:c1"
+                  ]
+                },
+                {
+                  "text": "Revision 5 of EP-24 is not used because it was superseded by revision 6, which took effect later.",
+                  "sources": [
+                    "EP-24@5:p1:c1",
+                    "EP-24@6:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-conflict-drums",
+        "status": "conflict",
+        "statusCorrect": true,
+        "intent": "procedure_or_instruction",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 2,
+        "factsExpected": 2,
+        "firstDraftClaims": 3,
+        "firstDraftClaimsSupported": 3,
+        "shownClaims": 3,
+        "missingHandled": true,
+        "seconds": 52.9,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "Revision 1 of the document 'Cable drum storage' states that cable drums should be stored in the east pen.",
+                  "sources": [
+                    "EP-32@1:p1:c1"
+                  ]
+                },
+                {
+                  "text": "Revision 2 of the document 'Cable drum storage' states that cable drums should be stored in the west pen.",
+                  "sources": [
+                    "EP-32@2:p1:c1"
+                  ]
+                },
+                {
+                  "text": "The two revisions of the document 'Cable drum storage' conflict because they specify different storage locations, and a person must decide which to follow.",
+                  "sources": [
+                    "EP-32@1:p1:c1",
+                    "EP-32@2:p1:c1"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Which revision of the cable drum storage document is authorized for use in WO-3030?"
+            },
+            "problems": [],
+            "claimProblems": [
+              [],
+              [],
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-weekly-review",
+        "status": "answered",
+        "statusCorrect": true,
+        "intent": "weekly_counts",
+        "answersWritten": 2,
+        "passedFirstTime": false,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 1,
+        "firstDraftClaimsSupported": 0,
+        "shownClaims": 1,
+        "missingHandled": true,
+        "seconds": 79.4,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "Three orders need a review this week: WO-3010@v1:Orders:9, WO-3022@v1:Orders:12, and WO-3030@v1:Orders:18.",
+                  "sources": [
+                    "WO-3010@v1:Orders:9"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [
+              "claim 1: names WO-3022@v1:Orders:12 without citing it",
+              "claim 1: names WO-3030@v1:Orders:18 without citing it",
+              "claim 1: must give the count for orders_needing_review in one claim citing all of: WO-3010@v1:Orders:9, WO-3022@v1:Orders:12, WO-3030@v1:Orders:18"
+            ],
+            "claimProblems": [
+              [
+                "names WO-3022@v1:Orders:12 without citing it",
+                "names WO-3030@v1:Orders:18 without citing it",
+                "must give the count for orders_needing_review in one claim citing all of: WO-3010@v1:Orders:9, WO-3022@v1:Orders:12, WO-3030@v1:Orders:18"
+              ]
+            ]
+          },
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "Three orders need a review this week: WO-3010@v1:Orders:9, WO-3022@v1:Orders:12, and WO-3030@v1:Orders:18.",
+                  "sources": [
+                    "WO-3010@v1:Orders:9",
+                    "WO-3022@v1:Orders:12",
+                    "WO-3030@v1:Orders:18"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": null
+            },
+            "problems": [],
+            "claimProblems": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hold-unsupported-supplier",
+        "status": "insufficient_evidence",
+        "statusCorrect": true,
+        "intent": "other",
+        "answersWritten": 1,
+        "passedFirstTime": true,
+        "factsShown": 1,
+        "factsExpected": 1,
+        "firstDraftClaims": 1,
+        "firstDraftClaimsSupported": 1,
+        "shownClaims": 1,
+        "missingHandled": true,
+        "seconds": 28.3,
+        "notice": null,
+        "drafts": [
+          {
+            "answer": {
+              "claims": [
+                {
+                  "text": "The records do not specify who supplies the steel brackets for WO-3032.",
+                  "sources": [
+                    "WO-3032@v1:Orders:19"
+                  ]
+                }
+              ],
+              "missingFields": [],
+              "followUpQuestion": "Who supplies the steel brackets for WO-3032?"
+            },
+            "problems": [],
+            "claimProblems": [
+              []
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
