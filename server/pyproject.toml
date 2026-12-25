@@ -1,0 +1,43 @@
+[project]
+name = "rafterleaf-api"
+version = "0.1.0"
+description = "Work orders, evidence and supervisor review for the Rafterleaf demo"
+requires-python = "==3.12.*"
+dependencies = [
+  "alembic==1.20.1",
+  "fastapi==0.168.4",
+  "httpx==0.29.0",
+  "psycopg[binary]==3.3.11",
+  "pydantic==2.14.4",
+  "sqlalchemy==2.1.10",
+  "uvicorn==0.58.0",
+]
+
+[dependency-groups]
+dev = ["mypy==2.5.0", "pytest==9.2.0", "ruff==0.17.8", "types-openpyxl==3.1.5.20261223"]
+# Only for the local import command. The hosted image leaves these out.
+imports = ["azure-storage-blob==12.31.1", "defusedxml==0.7.1", "openpyxl==3.1.5", "pypdf==7.4.2"]
+
+[tool.uv]
+package = false
+default-groups = ["dev", "imports"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PT", "C4"]
+
+[tool.ruff.lint.per-file-ignores]
+"migrations/**" = ["S608"]
+"tests/**" = ["S101", "S105", "S106", "S311", "S608"]
+
+[tool.mypy]
+strict = true
+packages = ["rafterleaf_api", "business_service", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+filterwarnings = ["error::sqlalchemy.exc.SAWarning"]
