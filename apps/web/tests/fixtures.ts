@@ -1,15 +1,21 @@
 import { test as base, expect, type Page } from '@playwright/test';
 
+/** The hosted API. Tests answer for it, so nothing here ever reaches it. */
+export const API = 'https://rafterleaf-api.onrender.com';
+
 /** Fails any test that logs an error or calls another host. */
-export const test = base.extend<{ clean: undefined }>({
+export const test = base.extend<{ usesApi: boolean; clean: undefined }>({
+  usesApi: [false, { option: true }],
   clean: [
-    async ({ page, baseURL }, use) => {
+    async ({ page, baseURL, usesApi }, use) => {
       const problems: string[] = [];
       page.on('console', (m) => {
-        if (m.type() === 'error') problems.push(m.text());
+        // The browser logs every refused call, which the API tests cause on purpose.
+        if (m.type() === 'error' && !(usesApi && /Failed to load resource/.test(m.text()))) problems.push(m.text());
       });
       page.on('pageerror', (e) => problems.push(e.message));
       page.on('request', (r) => {
+        if (usesApi && r.url().startsWith(API)) return;
         if (baseURL && !r.url().startsWith(baseURL) && !r.url().startsWith('data:')) problems.push(`request to ${r.url()}`);
       });
       await use(undefined);

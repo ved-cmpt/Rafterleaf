@@ -1,55 +1,19 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { PEOPLE, PROJECT } from '../data/seed';
 import { assetKey } from '../domain/evidence';
 import { assetsInZone, type Finding } from '../domain/findings';
 import { latestVersion, MAX_TEXT, missingFields, recordChanges, type FollowUp } from '../domain/workflow';
-import { Citation } from './Citation';
 import { useDemo } from './demo';
+import { useFocusOnChange } from './focus';
 import type { OpenSource } from './Investigation';
+import { TagChoice } from './TagChoice';
 import { Changes, Fields, RecordChanges, VersionSheet } from './VersionSheet';
 
 interface Props {
   finding: Finding;
   open: OpenSource;
   selected: string;
-}
-
-function TagChoice({ finding, open, selected, onDone }: Props & { onDone: () => void }) {
-  const { act } = useDemo();
-  const [tag, setTag] = useState<string | null>(null);
-  const { order } = finding;
-  const choices = assetsInZone(order.zone);
-  return (
-    <form
-      className="ask"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!tag) return;
-        act({ type: 'confirm_tag', orderId: order.id, tag });
-        onDone();
-      }}
-    >
-      <fieldset>
-        <legend>Which equipment tag should I use for the follow-up?</legend>
-        <p>
-          Zone {order.zone} has {choices.length} assets and no record says which one {order.id} is for. You need to
-          confirm it.
-        </p>
-        {choices.map((asset) => (
-          <div key={asset.tag} className="choice">
-            <label>
-              <input type="radio" name="tag" value={asset.tag} checked={tag === asset.tag} onChange={() => setTag(asset.tag)} />
-              <span><strong>{asset.tag}</strong> {asset.description}</span>
-            </label>
-            <Citation source={assetKey(asset.tag)} open={open} selected={selected} />
-          </div>
-        ))}
-        <p className="hint">For this walkthrough: Alex has checked the pump, and its nameplate reads P-204.</p>
-      </fieldset>
-      <button type="submit" className="btn primary" disabled={!tag}>{tag ? `Confirm ${tag}` : 'Confirm tag'}</button>
-    </form>
-  );
 }
 
 function DraftForm({ followUp, ...props }: Props & { followUp: FollowUp }) {
@@ -67,8 +31,13 @@ function DraftForm({ followUp, ...props }: Props & { followUp: FollowUp }) {
     <>
       {asking && (
         <TagChoice
-          {...props}
-          onDone={() => {
+          orderId={order.id}
+          zone={order.zone}
+          choices={assetsInZone(order.zone).map((asset) => ({ ...asset, source: assetKey(asset.tag) }))}
+          open={props.open}
+          selected={props.selected}
+          onConfirm={(tag) => {
+            act({ type: 'confirm_tag', orderId: order.id, tag });
             setChanging(false);
             requestAnimationFrame(() => submitRef.current?.focus());
           }}
@@ -135,20 +104,12 @@ function DraftForm({ followUp, ...props }: Props & { followUp: FollowUp }) {
 export function FollowUpPanel(props: Props) {
   const { state, act } = useDemo();
   const navigate = useNavigate();
-  const heading = useRef<HTMLHeadingElement>(null);
   const { order, delivery } = props.finding;
   const followUp = state.followUps[order.id];
   const stage = followUp?.state;
   const editing = stage === 'needs_input' || stage === 'draft';
   const phase = editing ? 'editing' : (stage ?? 'none');
-  const lastPhase = useRef(phase);
-
-  // The control that was used disappears when the phase changes, so focus the heading.
-  useEffect(() => {
-    if (lastPhase.current === phase) return;
-    lastPhase.current = phase;
-    heading.current?.focus();
-  }, [phase]);
+  const heading = useFocusOnChange(phase);
 
   const isCoordinator = state.role === 'coordinator';
   const { coordinator, supervisor } = PEOPLE;

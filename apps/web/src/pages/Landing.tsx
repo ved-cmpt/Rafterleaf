@@ -2,11 +2,13 @@ import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { PEOPLE, PROJECT } from '../data/seed';
 import { formatDate } from '../domain/dates';
+import { RUNS, runPath } from '../domain/runs';
 import { findingFor, findOrder, followUpRule } from '../domain/findings';
 import { resolveSource, sourceLabel } from '../domain/evidence';
 import { DEMO_LABEL, PRODUCT_BENEFIT, PRODUCT_NAME, SOURCE_URL } from '../product';
 import { Answer, findingHeading, findingSources, leadSource, WithEvidence } from '../ui/Investigation';
 import { CaseList } from '../ui/CaseList';
+import { recordedOn } from '../ui/runs';
 import { STATUS_LABEL } from '../ui/labels';
 import { SkipLink } from '../ui/SkipLink';
 import { Wordmark } from '../ui/Wordmark';
@@ -16,6 +18,41 @@ function featured() {
   const finding = order && findingFor(order);
   if (!finding?.delivery?.expected) throw new Error('The featured work order needs an expected delivery');
   return { ...finding, delivery: { ...finding.delivery, expected: finding.delivery.expected } };
+}
+
+/** A real recorded answer, word for word. */
+function RecordedAnswer() {
+  const run = RUNS.find((r) => r.caseId === 'revision-rc07');
+  if (!run) throw new Error('The landing page needs the revision-rc07 run');
+  return (
+    <section className="wrap recorded">
+      <div>
+        <h2>The same questions, answered by an AI agent</h2>
+        <p>
+          A coordinator agent plans the reads, uses record tools, and asks a separate procurement agent for delivery dates. A
+          small open model then words the answer. Python decides the dates and the status, and a checker withholds any answer that
+          does not match the records.
+        </p>
+        <p>It runs on GitHub, not on this site, so the answers here are recordings.</p>
+        <Link className="btn" to="/runs">See all four AI runs</Link>
+      </div>
+      <figure>
+        <figcaption>
+          <strong>Recorded run</strong> <span>{run.model.name}, {recordedOn(run)}</span>
+        </figcaption>
+        <h3>{run.question}</h3>
+        <ul>
+          {run.claims.map((claim) => (
+            <li key={claim.text}>
+              <p>{claim.text}</p>
+              <p className="sub">Source: {claim.sources.map((key) => sourceLabel(resolveSource(key))).join('; ')}</p>
+            </li>
+          ))}
+        </ul>
+        <p>The checker rejected the first draft of this answer. <Link to={runPath(run.caseId)}>See each step</Link></p>
+      </figure>
+    </section>
+  );
 }
 
 export function Landing() {
@@ -53,6 +90,7 @@ export function Landing() {
           <Wordmark />
           <nav aria-label="Main">
             <Link to="/orders">Try the demo</Link>
+            <Link to="/runs">AI runs</Link>
             <a href={SOURCE_URL}>View source</a>
           </nav>
         </div>
@@ -145,13 +183,34 @@ export function Landing() {
           <Link className="btn primary" to={`/orders/${order.id}`}>Work through {order.id}</Link>
         </section>
 
+        <RecordedAnswer />
+
         <section className="wrap facts">
-          <h2>What this demo is</h2>
-          <p>
-            It runs entirely in your browser on fictional records. The answers are sample responses, put together from
-            those records by fixed rules. No AI model is called. Switching between {coordinator.name} and{' '}
-            {supervisor.name} is a simulation, not a sign-in, and approving a follow-up contacts nobody.
-          </p>
+          <h2>What is real here</h2>
+          <dl className="fields jobs">
+            <div>
+              <dt>Built-in demo</dt>
+              <dd>
+                Runs in your browser. Its answers are sample responses, put together from the records by fixed rules. Switching
+                between {coordinator.name} and {supervisor.name} is a simulation, not a sign-in.
+              </dd>
+            </div>
+            <div>
+              <dt>AI runs</dt>
+              <dd>Real output from an AI model, recorded earlier on GitHub and shown unedited.</dd>
+            </div>
+            <div>
+              <dt>Live server</dt>
+              <dd>
+                A real API and database, which you can switch to from the demo. It gives you your own workspace for two hours and
+                runs no AI model.
+              </dd>
+            </div>
+            <div>
+              <dt>The records</dt>
+              <dd>All fictional. Approving a follow-up contacts nobody and authorizes no work.</dd>
+            </div>
+          </dl>
         </section>
       </main>
 

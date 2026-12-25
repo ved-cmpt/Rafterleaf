@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { casePath, CASES } from '../domain/cases';
+import { runPath } from '../domain/runs';
 import { formatDate } from '../domain/dates';
 import { findingFor, findOrder } from '../domain/findings';
 import { currentDeliveries } from '../domain/records';
@@ -8,6 +9,7 @@ import { FollowUpPanel } from '../ui/FollowUpPanel';
 import { Answer, findingHeading, findingSources, leadSource, WithEvidence } from '../ui/Investigation';
 import { STATUS_LABEL } from '../ui/labels';
 import { Page } from '../ui/Page';
+import { KeptText } from '../live/Status';
 import { NotFound } from './NotFound';
 
 export function Order() {
@@ -30,6 +32,9 @@ export function Order() {
           {STATUS_LABEL[order.status]}. Zone {order.zone}. Planned for {formatDate(order.planned)}.{' '}
           <Link to="/orders">All work orders</Link>
           {guided && !isCasePage && <span className="case-link">Guided case: <Link to={casePath(guided)}>{guided.question}</Link></span>}
+          {isCasePage && (
+            <span className="case-link">Real AI answer to “{guided.question}”: <Link to={runPath(guided.id)}>see the recorded run</Link></span>
+          )}
         </>
       }
     >
@@ -52,6 +57,7 @@ export function Order() {
             : undefined
         }
       />
+      <KeptText orderId={order.id} />
     </Page>
   );
 }

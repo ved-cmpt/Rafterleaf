@@ -1,8 +1,10 @@
-import { resolveSource, sourceLabel, type SourceKey } from '../domain/evidence';
+import { use } from 'react';
+import type { SourceKey } from '../domain/evidence';
+import { EvidenceContext } from './evidence';
 import type { OpenSource } from './Investigation';
 
 export function Citation({ source, open, selected }: { source: SourceKey; open: OpenSource; selected: SourceKey }) {
-  const label = sourceLabel(resolveSource(source));
+  const label = use(EvidenceContext).label(source);
   return (
     <button
       type="button"

@@ -2,10 +2,11 @@ import type { ReactNode } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { PRODUCT_NAME } from '../product';
 import { casePath, CASES, type GuidedCase } from '../domain/cases';
+import { runPath } from '../domain/runs';
 import { findOrder } from '../domain/findings';
 import { CaseList } from '../ui/CaseList';
 import { Citation } from '../ui/Citation';
-import { Paper } from '../ui/EvidencePanel';
+import { Paper } from '../ui/records';
 import { Answer, claimSources, WithEvidence, type OpenSource } from '../ui/Investigation';
 import { Page } from '../ui/Page';
 import { NotFound } from './NotFound';
@@ -73,6 +74,7 @@ export function Case() {
       intro={
         <>
           Guided case{order && `, ${order.id} ${order.title}`}. <Link to="/orders">All work orders</Link>
+          <span className="case-link">Real AI answer to this question: <Link to={runPath(found.id)}>see the recorded run</Link></span>
         </>
       }
     >

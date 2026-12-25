@@ -8,6 +8,7 @@ import { CHANGED_PO, findDelivery } from '../domain/records';
 import { latestVersion, MAX_TEXT, type DraftVersion, type FollowUp } from '../domain/workflow';
 import { Citation } from '../ui/Citation';
 import { useDemo } from '../ui/demo';
+import { useFocusOnChange } from '../ui/focus';
 import { WithEvidence } from '../ui/Investigation';
 import { Page } from '../ui/Page';
 import { Changes, RecordChanges, VersionSheet } from '../ui/VersionSheet';
@@ -28,7 +29,7 @@ function Simulations({ version, loseReply, onLoseReply }: {
   return (
     <section className="simulate" aria-label="Simulations">
       <h3 ref={heading} tabIndex={-1}>Simulate a problem</h3>
-      <p>These controls exist only in this demo. Each one causes a problem the review has to catch.</p>
+      <p>These controls exist only in the built-in demo, not on the live server. Each one causes a problem the review has to catch.</p>
       {canChange && (
         <div>
           <p><strong>The delivery date changes during review.</strong></p>
@@ -130,14 +131,7 @@ function DecisionForm({ orderId, version }: { orderId: string; version: DraftVer
 
 function ReviewItem({ followUp }: { followUp: FollowUp }) {
   const { state, act } = useDemo();
-  const heading = useRef<HTMLHeadingElement>(null);
-  const lastState = useRef(followUp.state);
-  useEffect(() => {
-    if (lastState.current === followUp.state) return;
-    lastState.current = followUp.state;
-    heading.current?.focus();
-  }, [followUp.state]);
-
+  const heading = useFocusOnChange(followUp.state);
   const version = latestVersion(followUp);
   const lead = version?.sources[1];
   if (!version || !lead) return null;
