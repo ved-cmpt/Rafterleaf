@@ -208,6 +208,7 @@ def _decide_procedure(found: Findings, clauses: list[Json]) -> None:
                 f"Why revision {c['fields']['revision']} is not used: it was superseded by "
                 f"revision {current['fields']['revision']}, which took effect later",
                 c["source"],
+                current["source"],
             )
             for c in old
         ),

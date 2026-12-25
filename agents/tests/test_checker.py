@@ -116,6 +116,7 @@ def test_old_revision_has_to_be_called_old(cedar: Project) -> None:
     assert any("no claim cites RC-07@2:p2:c4" in p for p in problems(found, rule))
     old = "A delivery follow-up must include the purchase order number."
     assert any("old revision" in p for p in problems(found, rule, (old, OLD)))
+    assert any("old revision" in p for p in problems(found, rule, (old, [OLD, CLAUSE])))
     wrong = "Revision 2 is the current receiving procedure."
     assert "calls Revision 2 current" in problems(found, rule, (wrong, OLD))
 

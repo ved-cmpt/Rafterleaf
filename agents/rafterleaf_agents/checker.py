@@ -284,7 +284,7 @@ class ClaimChecker:
             if current and wrong and not NEGATION.search(current[0]):
                 yield f"calls {match[0]} current"
         authorities = {c["authority"] for c in self.clauses}
-        if authorities == {"superseded"} and not NOT_USED.search(self.text):
+        if "superseded" in authorities and not NOT_USED.search(self.text):
             yield "uses an old revision. Say in this claim why that revision is not used"
         if authorities == {"conflict"}:
             yield from self._conflict(supplied)
