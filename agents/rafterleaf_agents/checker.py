@@ -66,7 +66,7 @@ ROLES: list[tuple[str, re.Pattern[str]]] = [
     ("today", re.compile(r"\b(?:today|as of)\b", re.I)),
     ("week", re.compile(r"\bweek\b", re.I)),
 ]
-RECEIVED = re.compile(r"\b(?:received|arrived|delivered)\b", re.I)
+RECEIVED = re.compile(r"\b(?:received|arrived|delivered)\b(?! dates?\b)", re.I)
 LATE = re.compile(r"\b(?:late|delayed|overdue|behind schedule)\b", re.I)
 ON_TIME = re.compile(r"\b(?:on time|on schedule|early|ahead of schedule)\b", re.I)
 
@@ -219,6 +219,7 @@ class ClaimChecker:
 
     def dates(self) -> Iterable[str]:
         roles = _dates_by_role(self.cited, self.found.today)
+        roles["today"] |= roles.get("date", set())  # A note is true as of its own date.
         if week := self.found.facts.get("week"):
             roles["week"] = {week["from"], week["to"]}
         for match in DATE.finditer(self.text):
@@ -226,7 +227,10 @@ class ClaimChecker:
             anywhere = set().union(*(v for k, v in roles.items() if k != "today"))
             allowed = roles.get(role, set()) if role else anywhere
             if not date_matches(match, allowed):
-                yield f"gives {match[0]} as {role or 'a'} date, which its sources do not show"
+                yield (
+                    f"gives {match[0]} as {role or 'a'} date, which its sources do not show. "
+                    "Correct it, remove it, or cite the record that shows it"
+                )
 
     def day_counts(self) -> Iterable[str]:
         actual = [d for d in (variance(d)[1] for d in self.deliveries) if d is not None]
@@ -240,8 +244,9 @@ class ClaimChecker:
                 signs = {1}
             elif before:
                 signs = {-1}
-                if re.match(r"\s+(?:the |its )?expected", rest[before.end() :], re.I):
-                    signs = {1}
+            word = min((m for m in (after, before) if m), key=lambda m: m.start(), default=None)
+            if word and re.match(r"\s+(?:the |its )?expected", rest[word.end() :], re.I):
+                signs = {-s for s in signs}  # Measured from the expected date instead.
             if not any(days * sign in actual for sign in signs):
                 yield f"says {match[0]}, which does not match the recorded dates"
 
@@ -280,7 +285,7 @@ class ClaimChecker:
                 yield f"calls {match[0]} current"
         authorities = {c["authority"] for c in self.clauses}
         if authorities == {"superseded"} and not NOT_USED.search(self.text):
-            yield "uses an old revision without saying it is not used"
+            yield "uses an old revision. Say in this claim why that revision is not used"
         if authorities == {"conflict"}:
             yield from self._conflict(supplied)
 
@@ -336,7 +341,10 @@ class ClaimChecker:
             if any(n != expected["count"] for n in counts):
                 yield f"gives the wrong count for {metric}"
             if set(self.sources) != set(expected["sources"]):
-                yield f"does not cite exactly the rows counted for {metric}"
+                yield (
+                    f"must give the count for {metric} in one claim citing all of: "
+                    f"{', '.join(expected['sources'])}"
+                )
 
     def support(self) -> Iterable[str]:
         """Most content words must appear in the cited records."""
@@ -379,9 +387,11 @@ def check(answer: Answer, found: Findings) -> list[Problem]:
     cited = {s for claim in answer.claims for s in claim.sources}
     for group in found.must_cite:
         if not cited & set(group):
-            problems.append(Problem(None, f"no claim cites {' or '.join(group[:3])}"))
+            topic = next((p["point"] for p in found.points if group[0] in p["sources"]), "it")
+            message = f"no claim cites {' or '.join(group[:3])}. Add a claim about: {topic}"
+            problems.append(Problem(None, message))
     if sorted(answer.missingFields) != sorted(found.missing):
-        expected = ", ".join(found.missing) or "none"
+        expected = ", ".join(found.missing) or "an empty list, because nothing is MISSING"
         problems.append(Problem(None, f"missingFields must be: {expected}"))
 
     everything = " ".join([*(c.text for c in answer.claims), answer.followUpQuestion or ""])

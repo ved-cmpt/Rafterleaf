@@ -42,6 +42,7 @@ GOOD = [
     "The May 17 required date has passed and the seal kit is overdue.",
     "The seal kit for WO-1042 will arrive on May 21, 4 days later than the required date.",
     "The required date is 4 days before the expected date.",
+    "The expected date is 4 days after the required date, and the received date is unknown.",
     "The seal kit was required to be delivered by May 17 and is delayed by 4 days.",
 ]
 BAD = [
@@ -54,6 +55,7 @@ BAD = [
     ("The seal kit is expected 5 days late.", "says 5 days"),
     ("The seal kit is expected four days before the required date.", "says four days"),
     ("The seal kit is on time.", "on time"),
+    ("The required date is 4 days after the expected date.", "says 4 days"),
     ("PO-319 is expected on May 21, 2027.", "names PO-319"),
     ("The seal kit is needed for pump P-204.", "names P-204"),
     ("The confirmed delivery is May 21, 2027.", "calls a forecast confirmed"),
@@ -80,7 +82,9 @@ def test_false_delivery_claims_fail(blocker: Findings, text: str, message: str) 
 def test_blocker_needs_the_tag_the_question_and_both_sources(blocker: Findings) -> None:
     assert (blocker.status, blocker.missing) == ("needs_input", ["equipment_tag"])
     delivery = (GOOD[0], PO)
-    assert "no claim cites RC-07@3:p2:c4" in problems(blocker, delivery, question=ASK)
+    assert any(
+        "no claim cites RC-07@3:p2:c4" in p for p in problems(blocker, delivery, question=ASK)
+    )
     assert any("must ask for" in p for p in problems(blocker, delivery, (RULE, CLAUSE)))
     guess = "Should I use equipment tag P-204?"
     found = problems(blocker, delivery, (RULE, CLAUSE), question=guess)
@@ -108,7 +112,7 @@ def test_old_revision_has_to_be_called_old(cedar: Project) -> None:
     rule = ("Revision 3 requires the purchase order number and equipment tag.", CLAUSE)
     why = "Revision 2 is not used because it was superseded by revision 3 on May 1, 2027."
     assert problems(found, rule, (why, [OLD, CLAUSE])) == []
-    assert "no claim cites RC-07@2:p2:c4" in problems(found, rule)
+    assert any("no claim cites RC-07@2:p2:c4" in p for p in problems(found, rule))
     old = "A delivery follow-up must include the purchase order number."
     assert any("old revision" in p for p in problems(found, rule, (old, OLD)))
     wrong = "Revision 2 is the current receiving procedure."

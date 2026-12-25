@@ -14,8 +14,8 @@ FIELD_PHRASES: dict[FieldName, tuple[str, str]] = {
     "equipment_tag": ("equipment tag", "equipmentTag"),
 }
 RESPONSE_FIELDS = {
-    "claims": "Two to four short factual sentences that answer the question and cover every "
-    "point in pointsToCover, each with its source keys. Do not repeat a fact.",
+    "claims": "One short factual sentence for each entry in pointsToCover, in that order, citing "
+    "its sources. Add at most one more only if the question needs it.",
     "missingFields": "Names in requiredFields marked MISSING. Otherwise an empty list.",
     "followUpQuestion": "One question for the coordinator when something is missing, or null.",
 }
@@ -48,16 +48,16 @@ class Findings:
     def payload(self) -> Json:
         """Structured input for the model. Instructions are sent separately."""
         return {
-            "question": self.question,
-            "intent": self.intent,
-            "today": self.today.isoformat(),
-            "facts": self.facts,
-            "requiredFields": {k: v or "MISSING" for k, v in self.required_fields.items()},
-            "pointsToCover": self.points,
             # Counts already name their rows, so the rows themselves would only distract.
             "evidence": [] if "week" in self.facts else list(self.evidence.values()),
+            "facts": self.facts,
+            "today": self.today.isoformat(),
+            "intent": self.intent,
+            "question": self.question,
+            "requiredFields": {k: v or "MISSING" for k, v in self.required_fields.items()},
             "allowedSources": list(self.evidence),
             "responseFields": RESPONSE_FIELDS,
+            "pointsToCover": self.points,
         }
 
 
@@ -138,7 +138,10 @@ def decide(
     elif intent == "weekly_counts" and weekly:
         found.status = "answered"
         found.points = [
-            point("The one count the question asks about, in one sentence citing all its sources")
+            point(
+                "The number for the one count the question asks about, as a single sentence "
+                "that cites every source listed for that count"
+            )
         ]
         found.facts["week"] = {
             "from": weekly["weekStart"],
