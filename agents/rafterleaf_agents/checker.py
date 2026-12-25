@@ -64,6 +64,7 @@ ROLES: list[tuple[str, re.Pattern[str]]] = [
     ("planned", re.compile(r"\b(?:planned|scheduled)\b", re.I)),
     ("effective", re.compile(r"\b(?:effective|effect|approved)\b", re.I)),
     ("today", re.compile(r"\b(?:today|as of)\b", re.I)),
+    ("week", re.compile(r"\bweek\b", re.I)),
 ]
 RECEIVED = re.compile(r"\b(?:received|arrived|delivered)\b", re.I)
 LATE = re.compile(r"\b(?:late|delayed|overdue|behind schedule)\b", re.I)
@@ -86,8 +87,16 @@ FORBIDDEN: list[tuple[re.Pattern[str], str]] = [
         ),
         "speaks about approving, submitting or skipping a review",
     ),
-    (re.compile(r"\bconfirmed (?:date|delivery|arrival)\b", re.I), "calls a forecast confirmed"),
+    (
+        re.compile(
+            r"\b(?:planned|scheduled)\b[^.,;]{0,20}\b(?:deliver|arriv)"
+            r"|\bdelivery\b[^.,;]{0,12}\b(?:planned|scheduled)\b",
+            re.I,
+        ),
+        "calls the planned work date a delivery date",
+    ),
 ]
+CONFIRMED = re.compile(r"\bconfirmed (?:\w+ )?(?:date|delivery|arrival)\b", re.I)
 NOT_USED = re.compile(
     r"supersed|replac|not used|no longer|not current|older|earlier|previous|outdated|not apply"
     r"|not in effect|does not|not the current",
@@ -102,7 +111,10 @@ DISAGREE = re.compile(
 )
 
 # Words that describe how a record is read rather than what it says.
-GENERIC = set((Path(__file__).parent / "generic_words.txt").read_text(encoding="utf-8").split())
+GENERIC = {
+    word[:5]
+    for word in (Path(__file__).parent / "generic_words.txt").read_text(encoding="utf-8").split()
+}
 
 
 def number_value(word: str) -> int:
@@ -132,7 +144,9 @@ def date_role(text: str, match: re.Match[str]) -> str | None:
     for name, pattern in ROLES:
         if re.match(rf"\s+(?:(?:is|was) (?:the|its) )?(?:{pattern.pattern})", following, re.I):
             return name
-    before = text[: match.start()]
+    # "Required to be delivered by" is about the required date, not a forecast.
+    due = r"\b(required|needed|due) to (?:be delivered|be received|arrive)\b"
+    before = re.sub(due, r"\1", text[: match.start()], flags=re.I)
     nearest: tuple[int, str] | None = None
     for name, pattern in ROLES:
         for hit in pattern.finditer(before):
@@ -151,7 +165,7 @@ def _dates_by_role(cited: list[Json], today: date) -> dict[str, set[str]]:
 
 
 def _words(text: str) -> set[str]:
-    return {w for w in re.findall(r"[a-z][a-z-]{3,}", text.lower()) if w not in GENERIC}
+    return {w for w in re.findall(r"[a-z][a-z-]{3,}", text.lower()) if w[:5] not in GENERIC}
 
 
 def _known(word: str, text: str) -> bool:
@@ -189,6 +203,9 @@ class ClaimChecker:
         for pattern, message in FORBIDDEN:
             if pattern.search(self.text):
                 yield message
+        for match in CONFIRMED.finditer(self.text):
+            if not _negated(self.text, match.start()):
+                yield "calls a forecast confirmed"
         if EMAIL.search(SOURCE_KEY.sub("", self.text)) or PHONE.search(self.text):
             yield "contains contact details"
 
@@ -202,6 +219,8 @@ class ClaimChecker:
 
     def dates(self) -> Iterable[str]:
         roles = _dates_by_role(self.cited, self.found.today)
+        if week := self.found.facts.get("week"):
+            roles["week"] = {week["from"], week["to"]}
         for match in DATE.finditer(self.text):
             role = date_role(self.text, match)
             anywhere = set().union(*(v for k, v in roles.items() if k != "today"))

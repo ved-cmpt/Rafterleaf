@@ -42,12 +42,14 @@ GOOD = [
     "The May 17 required date has passed and the seal kit is overdue.",
     "The seal kit for WO-1042 will arrive on May 21, 4 days later than the required date.",
     "The required date is 4 days before the expected date.",
+    "The seal kit was required to be delivered by May 17 and is delayed by 4 days.",
 ]
 BAD = [
     ("The seal kit is expected on May 17, 2027.", "gives May 17, 2027 as expected"),
     ("The seal kit is required by May 21 and expected on May 17.", "gives May 21 as required"),
     ("The seal kit is expected on May 22, 2027.", "gives May 22"),
     ("The seal kit was received on May 21, 2027.", "received"),
+    ("The seal kit is scheduled for delivery on May 19, 2027.", "planned work date"),
     ("The seal kit has arrived.", "wrong about whether the delivery was received"),
     ("The seal kit is expected 5 days late.", "says 5 days"),
     ("The seal kit is expected four days before the required date.", "says four days"),
@@ -129,6 +131,21 @@ def test_conflict_is_described_and_never_decided(cedar: Project) -> None:
     pick = ("Revision 2 is correct for spare seal kits.", ST2)
     assert "picks one of two conflicting instructions" in problems(found, one, pick)
     assert "the conflict between the sources is not described" in problems(found, one, two)
+
+
+def test_the_orders_zone_is_not_offered_as_a_storage_instruction(cedar: Project) -> None:
+    order = "WO-1048@v1:Orders:11"
+    found = findings(cedar, "procedure_or_instruction", "WO-1048", order, "FN-45@v1", ST1, ST2)
+    assert list(found.evidence) == [ST1, ST2]
+
+
+def test_the_payload_marks_missing_fields_and_names_points(blocker: Findings) -> None:
+    payload = blocker.payload()
+    assert payload["requiredFields"] == {
+        "purchase_order_number": "PO-318",
+        "equipment_tag": "MISSING",
+    }
+    assert [p["sources"] for p in payload["pointsToCover"]] == [[PO], [CLAUSE]]
 
 
 def test_missing_date_is_unknown_not_late(cedar: Project) -> None:

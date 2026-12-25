@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Literal
 
 from jsonschema import Draft202012Validator, FormatChecker
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .records import Json
 
@@ -38,13 +38,18 @@ class Claim(Strict):
 class Answer(Strict):
     """What the model writes. It never writes a status: Python decides that."""
 
-    claims: list[Claim] = Field(min_length=1, max_length=5)
+    claims: list[Claim] = Field(min_length=1, max_length=4)
     missingFields: list[FieldName] = Field(
-        max_length=3, description="Names in requiredFields whose value is null."
+        max_length=3, description="Names in requiredFields marked MISSING."
     )
     followUpQuestion: str | None = Field(
         max_length=200, description="One question for the coordinator, or null."
     )
+
+    @field_validator("followUpQuestion")
+    @classmethod
+    def blank_means_none(cls, value: str | None) -> str | None:
+        return value if value and value.strip() else None
 
 
 def answer_schema(allowed_sources: list[str]) -> Json:

@@ -31,7 +31,8 @@ FOLLOW_UP_QUERY = "What must a delivery follow-up include?"
 INTENTS = {
     "delivery_blocker": "Why a work order is held up, waiting, or what it still needs.",
     "delivery_date": "When an order's item will arrive, or whether it has arrived.",
-    "procedure_or_instruction": "What a procedure or storage instruction says to do.",
+    "procedure_or_instruction": "What a rule, procedure or instruction says: what to do, "
+    "who does it, where things go or how long to keep them.",
     "weekly_counts": "How many deliveries or orders this week.",
     "other": "Anything else, such as cost, people or suppliers.",
 }
