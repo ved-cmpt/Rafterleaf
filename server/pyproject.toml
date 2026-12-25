@@ -14,10 +14,13 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["mypy==2.5.0", "pytest==9.2.0", "ruff==0.17.8"]
+dev = ["mypy==2.5.0", "pytest==9.2.0", "ruff==0.17.8", "types-openpyxl==3.1.5.20261223"]
+# Only for the local import command. The hosted image leaves these out.
+imports = ["azure-storage-blob==12.31.1", "defusedxml==0.7.1", "openpyxl==3.1.5", "pypdf==7.4.2"]
 
 [tool.uv]
 package = false
+default-groups = ["dev", "imports"]
 
 [tool.ruff]
 line-length = 110

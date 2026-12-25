@@ -11,6 +11,7 @@ start tests-records uv run --no-sync pytest tests/test_rules.py tests/test_recor
 start tests-access uv run --no-sync pytest tests/test_access.py
 start tests-review uv run --no-sync pytest tests/test_review.py
 start tests-delivery uv run --no-sync pytest tests/test_delivery.py
+start tests-importing uv run --no-sync pytest tests/test_importing.py
 start tests-service uv run --no-sync pytest tests/test_service.py
 wait
 for log in "$out"/*; do

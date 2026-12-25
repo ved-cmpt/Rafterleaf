@@ -67,6 +67,19 @@ jobs:
           uv run --no-sync python -m rafterleaf_api.seed
           uv run --no-sync python -m rafterleaf_api.seed | tee second.txt
           grep -q 'Rows changed: 0' second.txt
+      - name: Start the free Azure storage emulator
+        run: |
+          key=$(openssl rand -base64 32)
+          echo "::add-mask::$key"
+          {
+            echo "RAFTERLEAF_BLOB_URL=http://127.0.0.1:10010/rafterleaf"
+            echo "RAFTERLEAF_BLOB_ACCOUNT=rafterleaf"
+            echo "RAFTERLEAF_BLOB_KEY=$key"
+          } >> "$GITHUB_ENV"
+          AZURITE_ACCOUNTS="rafterleaf:$key" nohup npx --yes --package azurite@3.38.0 azurite-blob \
+            --inMemoryPersistence --blobPort 10010 > azurite.log 2>&1 &
+          for _ in $(seq 60); do curl -s http://127.0.0.1:10010 > /dev/null && exit 0; sleep 1; done
+          cat azurite.log; exit 1
       - run: uv run --no-sync pytest
 
   image:
@@ -82,7 +95,7 @@ jobs:
         with:
           version: 0.13.7
           enable-cache: false
-      - run: uv sync --locked --no-dev
+      - run: uv sync --locked --no-default-groups
       - run: docker build -f Dockerfile -t rafterleaf-api ..
       - name: Run it with 512 MB and measure
         run: |

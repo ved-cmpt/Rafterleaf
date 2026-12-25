@@ -3,7 +3,7 @@ FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf6
 RUN pip install --no-cache-dir uv==0.13.7
 WORKDIR /app/server
 COPY server/pyproject.toml server/uv.lock server/.python-version ./
-RUN uv sync --locked --no-dev --compile-bytecode --python /usr/local/bin/python
+RUN uv sync --locked --no-default-groups --compile-bytecode --python /usr/local/bin/python
 
 FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 RUN useradd --uid 10001 --no-create-home app
