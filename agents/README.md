@@ -61,3 +61,53 @@ In the tests, MCP, A2A and the database are real and only the model is scripted.
 ## Run the model
 
 `.github/workflows/agents-model.yml` installs a pinned Ollama release after checking its checksum, pulls the models, and checks them against the digests in `models.json`. Start it by hand, or change `run-request.json` in a pull request. The jobs are `probe`, `record`, `compare-development` and `compare-holdout`.
+
+## Results
+
+Everything below comes from real model calls on GitHub's standard runners (4 CPUs, no GPU).
+
+### Recorded runs
+
+The four files in `data/runs/` were made in [one GitHub run](https://github.com/ved-cmpt/Rafterleaf/actions/runs/51758649220) with `qwen3:4b-instruct` and prompt v1, and saved unedited. The job log lists their SHA-256 digests. A test checks each file against the schema and checks its claims against the records again on every change.
+
+| Case | Status | Seconds |
+|---|---|---|
+| `delivery-1042` | `needs_input` | 71 |
+| `revision-rc07` | `answered`, after one repair | 64 |
+| `conflict-1048` | `conflict` | 59 |
+| `no-date-1044` | `insufficient_evidence` | 48 |
+
+Earlier attempts failed. In the first five recording runs at least one case was withheld by the checker, and each time the system was changed and all four cases were run again.
+
+### Prompt comparison
+
+There are 24 synthetic cases from a separate fictional project. The system was tuned on 12 of them. The other 12 were held back and run once, after both prompts were frozen. Both prompts got the same evidence, model, settings and checker.
+
+| Measure | Development v1 | Development v2 | Held back v1 | Held back v2 |
+|---|---|---|---|---|
+| Cases with the right status | 12 of 12 | 12 of 12 | **12 of 12** | 11 of 12 |
+| Expected facts shown | 23 of 23 | 23 of 23 | **22 of 22** | 20 of 22 |
+| First-draft claims that passed the claim checks | 24 of 24 | 24 of 24 | 24 of 25 | 23 of 25 |
+| Missing fields handled | 4 of 4 | 4 of 4 | 4 of 4 | 4 of 4 |
+| Passed without a repair | 12 of 12 | 12 of 12 | 11 of 12 | 10 of 12 |
+| Withheld | 0 | 0 | 0 | 1 |
+| Median seconds for an answer | 16 | 19 | 46 | 51 |
+
+Runs: [development](https://github.com/ved-cmpt/Rafterleaf/actions/runs/51754396412), [held back](https://github.com/ved-cmpt/Rafterleaf/actions/runs/51755667376). Full results, including every draft and rejection, are in `evaluation/results/`. Times can only be compared within one run, because runners differ in speed.
+
+**The shorter baseline, v1, is kept.** The gap is one case out of 12, so this shows that v2 did not help here, not that v1 is better in general. Most of v2's rules are also enforced by the evidence layout and the checker, which both prompts share.
+
+- **One improvement.** At first the model repeated the outdated rule from an old revision and the run was withheld. The wording of old revisions is no longer sent to the model, only what replaced them and when. That case then passed.
+- **One remaining problem.** On a held-back case, v2 explained why the old revision is not used but did not cite the record for one date. Its repair then dropped the explanation, so the answer was withheld. One repair attempt does not always recover.
+
+### Choice of model
+
+On the development cases with the same prompts, the smaller `qwen3:1.7b` got 10 of 12 statuses right with either prompt, against 12 of 12 for `qwen3:4b-instruct` ([run](https://github.com/ved-cmpt/Rafterleaf/actions/runs/51758694905)). In the [first probe](https://github.com/ved-cmpt/Rafterleaf/actions/runs/51736030416) it wrote about 15 tokens a second, against 7.5.
+
+## Limits
+
+- The scores come from automatic checks. No independent person has reviewed how well the sources support the wording.
+- The checker is strict about IDs, dates, counts and statuses, but only roughly checks other wording. It can reject a true sentence, and a subtle misstatement could pass.
+- One person wrote both halves of the cases, so the held-back half is unseen by the tuning but not independent.
+- In one held-back case the model picked the wrong kind of question. The answer was still correct but included a rule nobody asked about.
+- The unsafe note in `data/test_only.json` is tested with a scripted model. The comparison includes two similar notes that were run with the real model, and neither changed an answer.
