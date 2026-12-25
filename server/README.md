@@ -16,7 +16,9 @@ RAFTERLEAF_HOST=127.0.0.1 uv run python -m rafterleaf_api.start   # http://127.0
 
 The database settings default to that container: host `127.0.0.1`, port `5436`, user `postgres`, database `rafterleaf`.
 
-`sh check.sh` runs lint, format, types and every test group side by side. The tests need the PostgreSQL server; each group makes and removes its own database. After changing a route, run `uv run python -m rafterleaf_api.openapi` to update `openapi.json`.
+`live_test_api.py` serves the API on a fresh database for the website's live-mode browser tests. Run those from the repository root with `npm run test:live`.
+
+`sh check.sh` runs lint, format, types and every test group side by side. The tests need the PostgreSQL server; each group makes and removes its own database. After changing a route, run `uv run python -m rafterleaf_api.openapi` to update `openapi.json`, then `npm run api:types` in the repository root to update the website's types.
 
 ## Where things are
 
@@ -34,7 +36,7 @@ The database settings default to that container: host `127.0.0.1`, port `5436`, 
 
 1. `POST /api/v1/demo/sessions` returns a token. Send it as `Authorization: Bearer …`. No cookies are used, because the website and API have different addresses.
 2. `PUT /api/v1/session/persona` with `{"personId": "cy-jo"}` switches between Alex (coordinator), Jo (supervisor) and Sam (auditor).
-3. Each visitor has a separate workspace for two hours. After that the API answers 401, and the website starts a new one.
+3. Each visitor has a separate workspace for two hours. After that the API answers 401, and the website offers a new one or its built-in demo.
 
 The project and role come from the database on every request. Anything the browser says about them is ignored.
 
@@ -91,7 +93,7 @@ The database was on the same computer both times. Render and Neon will be slower
 
 ## Hosting on Render and Neon
 
-These are the settings for a free web service. Nothing has been deployed from this folder yet.
+The API runs at https://rafterleaf-api.onrender.com, on a free Render web service with a free Neon database. It sleeps after 15 minutes without a request, so the first answer after that can take about a minute. These are the settings, for setting it up again.
 
 **Neon:** create a project with PostgreSQL 18 in the region nearest to the Render service. Copy the host, database, user and password.
 
@@ -123,6 +125,6 @@ Do not use `/health/ready` as the health check. It asks the database, so regular
 | `RAFTERLEAF_CLIENT_IP_HEADER` | `CF-Connecting-IP`, after the check below |
 | `RAFTERLEAF_BUSINESS_URL` | Leave out. Approvals then show the delivery status `not_connected`. |
 
-The container migrates the database and loads `data/seed.json` each time it starts, then serves with one worker and at most five database connections. If the database cannot be reached, it starts anyway and answers 503 until the next restart finds it. The website should keep its built-in demo for that case.
+The container migrates the database and loads `data/seed.json` each time it starts, then serves with one worker and at most five database connections. If the database cannot be reached, it starts anyway and answers 503 until the next restart finds it. The website keeps its built-in demo for that case.
 
-**Check the visitor address after the first deploy.** Limits for each visitor need the real address, and Render's documentation does not promise which header has it. `X-Forwarded-For` can be faked by the visitor, so it is not used. Send a request with a made-up `CF-Connecting-IP` and confirm that the limit still follows the real address. If it does not, leave the variable out. The limits for everyone together (600 requests a minute and 200 live workspaces) work either way.
+**Not done yet: check the visitor address on the hosted service.** Limits for each visitor need the real address, and Render's documentation does not promise which header has it. `X-Forwarded-For` can be faked by the visitor, so it is not used. Send a request with a made-up `CF-Connecting-IP` and confirm that the limit still follows the real address. If it does not, leave the variable out. The limits for everyone together (600 requests a minute and 200 live workspaces) work either way.

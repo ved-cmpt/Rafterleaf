@@ -2,48 +2,106 @@
 
 Rafterleaf helps construction teams trace a work order back to the records behind it.
 
-**Live demo:** https://rafterleaf.onrender.com
+A work order is stuck. The reason is spread over a purchase order, a field note and a receiving procedure with an outdated copy still on file. Rafterleaf answers what is holding the order up, shows the exact row or clause behind each sentence, and says what the records do not show. If a detail is missing it asks a person. A second person then approves the follow-up or returns it with a reason.
 
-A coordinator asks what is holding up a work order. The answer sits beside its evidence: the spreadsheet row, the field note, or the exact clause of the current procedure. If a required detail is missing, the app asks for it instead of guessing. A different person then approves the follow-up or returns it with a reason.
+| | |
+|---|---|
+| Website | https://rafterleaf.onrender.com |
+| Recorded AI runs | https://rafterleaf.onrender.com/#/runs |
+| API | https://rafterleaf-api.onrender.com/health/live (sleeps when idle, so the first answer can take about a minute) |
 
-## What works today
+![Work order WO-1042: the answer on the left, and the purchase order row behind it on the right](docs/images/work-order.png)
 
-- The WO-1042 case from start to finish: answer, evidence, missing equipment tag, draft, review, history and reset.
-- Nine fictional work orders with search and filters. Every date difference and count is calculated from the seed records.
-- Submitted versions are locked, authors cannot decide on their own drafts, and approving twice records one follow-up.
+## What is real, recorded and simulated
 
-## What is simulated
+| Part | What it is |
+|---|---|
+| Built-in demo | **Simulated.** Runs in the browser and calls no server. Fixed rules put the answers together from the sample records. Switching person, the changed date and the lost reply are simulations, and say so. |
+| AI runs | **Recorded.** Real output from a small open model, made on GitHub's runners and shown unedited, each with a link to its public run. One of the four failed its first check and was repaired, and the page shows that. |
+| Live server | **Real.** A Python API with a PostgreSQL database. Each visitor gets a separate workspace for two hours. The server decides what each person may do. It runs no AI model. |
+| Records | **Fictional.** Ten work orders, eight deliveries, nine assets, six field notes and six document revisions. Nobody is ever contacted. |
 
-This is a guided demo with sample responses. It runs in the browser, and no AI model or server is involved. Answers are put together from the records by fixed rules. The role switch is not a sign-in. Changes stay in the tab and clear on reload. All projects, people and records are fictional.
+Four guided cases show four kinds of result: a missing detail, an answer from the current revision, two instructions that disagree, and a date no record gives.
+
+![A recorded AI run with its failed check](docs/images/ai-run.png)
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  V[Visitor] --> W[Website<br/>React, Render static site]
+  W -- "only after choosing<br/>Use the live server" --> A[API<br/>FastAPI, Render]
+  A --> D[(PostgreSQL<br/>Neon)]
+  subgraph GitHub runners only
+    C[Coordinator<br/>Semantic Kernel] -- MCP --> R[Record tools]
+    C -- A2A --> P[Procurement agent]
+    C --> M[Qwen3 4B<br/>through Ollama]
+    C --> K[Answer checker]
+  end
+  K -- "data/runs/*.json" --> W
+```
+
+In the agent system, Python reads the records and decides dates, statuses and permissions. The model picks the kind of question and words the answer. A checker withholds answers that do not match the records.
+
+| Part | Technology | Details |
+|---|---|---|
+| `apps/web` | React, TypeScript, Vite | API types are generated from `server/openapi.json` |
+| `server` | Python, FastAPI, SQLAlchemy, Alembic, PostgreSQL | [server/README.md](server/README.md) |
+| `agents` | Semantic Kernel, MCP, A2A, pgvector, Ollama | [agents/README.md](agents/README.md) |
+| `data` | Shared sample records and the recorded runs | Used by all three |
+
+![An approved follow-up on the live server](docs/images/live-review.png)
 
 ## Run it
 
-Node 22.12 or newer is the only requirement.
+The website needs only Node 22.12 or newer:
 
 ```sh
 npm ci
 npm run demo
 ```
 
-## Check it
+It uses the built-in demo. The hosted API accepts browser requests only from the hosted website, so to use live mode on your own computer, start the API as described in [server/README.md](server/README.md), then:
 
 ```sh
-npm run check:public                # types, lint, unit tests, build, scan
-npx playwright install chromium     # once, for the browser tests
-npm run test:e2e                    # full flow, keyboard, layout, accessibility
+VITE_API_URL=http://127.0.0.1:8020 npm run demo
 ```
 
-The browser tests run against the production build, so run `check:public` or `build:public` first.
+Start the API with `RAFTERLEAF_ALLOWED_ORIGINS=http://127.0.0.1:5173`, so that it accepts this address.
 
-## Where things are
+## Test it
 
-| Path | Contents |
-|---|---|
-| `apps/web/src/data` | Seed records and the fixed demo clock |
-| `apps/web/src/domain` | Findings, citations, revision choice and review rules |
-| `apps/web/src/pages`, `apps/web/src/ui` | Screens and components |
-| `apps/web/tests` | Browser tests |
-| `render.yaml` | Static site hosting |
+| Command | What it checks | Needs |
+|---|---|---|
+| `npm run check:public` | API types, code types, lint, unit tests, build, and a scan for secrets and test-only data | Node |
+| `npm run test:e2e` | Browser tests of the built-in demo, AI runs and live-server failures. Build first | Chromium (`npx playwright install chromium`) |
+| `npm run test:live` | Browser tests against the real API and database | Chromium, uv, PostgreSQL 18 |
+| `sh server/check.sh` | API lint, types and tests | uv, PostgreSQL 18 |
+| `uv run pytest` in `agents/` | Agent tests with a scripted model | uv, PostgreSQL with pgvector for all of them |
+
+GitHub runs all of these. [docs/TESTING.md](docs/TESTING.md) lists each acceptance check with its result and proof.
+
+## Prompt comparison
+
+Two versions of the answer prompt were run on 24 fictional cases with the same model. Twelve cases were used for tuning. The other twelve were held back and run once.
+
+| Measure | Development v1 | Development v2 | Held back v1 | Held back v2 |
+|---|---|---|---|---|
+| Cases with the right status | 12 of 12 | 12 of 12 | 12 of 12 | 11 of 12 |
+| Expected facts shown | 23 of 23 | 23 of 23 | 22 of 22 | 20 of 22 |
+| First-draft claims that passed the checks | 24 of 24 | 24 of 24 | 24 of 25 | 23 of 25 |
+| Answers withheld | 0 | 0 | 0 | 1 |
+
+Version 1, the shorter prompt, was kept. The gap is one case, so it shows that version 2 did not help here, not that version 1 is better in general. Method, runs and one remaining problem are in [agents/README.md](agents/README.md#results).
+
+## Known limits
+
+- The live server and its database are on free plans. They sleep, and can pause at a monthly limit. The built-in demo keeps working.
+- Approvals on the live server stop at the database. The delivery service that would receive them is used only in tests, so their status is `not_connected`.
+- The limit for each visitor on the hosted API depends on an address check that has not been done yet.
+- The live server searches by keyword. Vector search is only in the agent system.
+- The AI scores come from automatic checks that one person wrote. Nobody independent has reviewed them.
+- The simulated date change, the lost reply and the CSV report exist only in the built-in demo.
 
 ## Licence
 
