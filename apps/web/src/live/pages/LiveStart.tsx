@@ -1,24 +1,26 @@
 import { Link, Navigate } from 'react-router';
+import { Check } from '../../ui/icons';
 import { Page } from '../../ui/Page';
 import { useLive } from '../live';
 import { KeptText, ProblemNote, Waking } from '../Status';
 
+const YOU_GET = [
+  'Your own workspace for two hours. Nobody else can see it, and there is no account.',
+  'Three people to act as: Alex the coordinator, Jo the supervisor and Sam the auditor. The server decides what each may do.',
+  'Dates, statuses and permissions worked out on the server by fixed rules. It runs no AI model.',
+  'Fictional records. Approving a follow-up contacts nobody.',
+];
+
 export function LiveStart() {
   const { session, ended, wakingSince, startProblem, start } = useLive();
-  if (session && !ended) return <Navigate to="/live/orders" replace />;
+  if (session && !ended) return <Navigate to="/live/overview" replace />;
   return (
-    <Page
-      title="Live server"
-      intro="Work through the same records on a real API with a PostgreSQL database, instead of in your browser."
-    >
-      <div className="live-start">
+    <Page title="Live server" sub="The same records on a real API with a PostgreSQL database.">
+      <section className="card pad live-start">
         {wakingSince !== null ? (
           <>
             <Waking />
-            <p>
-              You can go on using the <Link to="/orders">built-in demo</Link> while you wait. A link appears at the top when
-              your workspace is ready.
-            </p>
+            <p className="quiet">You can use the <Link to="/overview">built-in demo</Link> while you wait. The menu shows a link when your workspace is ready.</p>
           </>
         ) : (
           <>
@@ -28,14 +30,8 @@ export function LiveStart() {
             </button>
           </>
         )}
-        <h2>What you get</h2>
-        <ul>
-          <li>Your own workspace for two hours. Nobody else can see it, and there is no account.</li>
-          <li>Three people to act as: Alex the coordinator, Jo the supervisor and Sam the auditor. The server decides what each may do.</li>
-          <li>Dates, statuses and permissions worked out on the server by fixed rules. It runs no AI model.</li>
-          <li>Fictional records. Approving a follow-up contacts nobody.</li>
-        </ul>
-      </div>
+        <ul aria-label="What you get">{YOU_GET.map((line) => <li key={line}><Check />{line}</li>)}</ul>
+      </section>
       <KeptText />
     </Page>
   );

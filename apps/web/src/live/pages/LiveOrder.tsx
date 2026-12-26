@@ -1,74 +1,61 @@
-import { Link, useParams } from 'react-router';
-import { formatDate } from '../../domain/dates';
-import { Answer, claimSources, WithEvidence } from '../../ui/Investigation';
-import { STATUS_LABEL } from '../../ui/labels';
+import { useParams } from 'react-router';
+import { briefFor } from '../../domain/brief';
+import { AnswerHead, FactRows, Limits } from '../../ui/AnswerCard';
+import { ORDER_STATUS } from '../../ui/labels';
 import { Page } from '../../ui/Page';
-import type { OrderDetail } from '../api-types';
-import { LiveFollowUp } from '../LiveFollowUp';
-import { useLoad } from '../live';
-import { LoadStatus } from '../Status';
+import { WithSources } from '../../ui/WithSources';
+import { useChange, useLoad, useWorkspace } from '../live';
+import { loadOrder } from '../records';
+import { ChangeProblem, LoadStatus, SwitchTo } from '../Status';
 
-const claimsOf = ({ finding, notes }: OrderDetail) => [
-  ...finding.claims,
-  ...notes.map((n) => ({ text: `A field note from ${formatDate(n.date)} says: “${n.text}”`, sources: [n.source] })),
-];
-
+/* Placeholder with just enough of the follow-up for the review screen to have something to show. */
 export function LiveOrder() {
   const { id = '' } = useParams();
-  const load = useLoad(`order ${id}`, async (call, signal) => {
-    const [detail, followUps] = await Promise.all([
-      call('GET /orders/{order_id}', { params: { order_id: id }, signal }),
-      call('GET /follow-ups', { signal }),
-    ]);
-    return { detail, followUp: followUps.items.find((f) => f.orderId === id) ?? null };
-  });
+  const { session, call } = useWorkspace();
+  const load = useLoad(`order ${id}`, (c, signal) => loadOrder(c, signal, id));
+  const { busy, problem, run } = useChange(load.reload);
   const { data } = load;
-  const order = data?.detail.order;
-
+  if (!data) return <Page key={id} title={id}><LoadStatus load={load} /></Page>;
+  const { detail, followUp, facts } = data;
+  const { question, headline, status, rows } = briefFor(facts, ORDER_STATUS[detail.order.status].label);
+  const sources = [...new Set(rows.flatMap((r) => r.sources))];
+  const params = { order_id: id };
   return (
-    <Page
-      key={id}
-      title={order ? `${order.id} ${order.title}` : id}
-      intro={
-        <>
-          {order && `${STATUS_LABEL[order.status]}. Zone ${order.zone}. Planned for ${formatDate(order.planned)}. `}
-          <Link to="/live/orders">All work orders</Link>
-        </>
-      }
-    >
+    <Page key={id} title={detail.order.title}>
       <LoadStatus load={load} />
-      {data && order && <Investigation {...data} reload={load.reload} />}
+      <WithSources sources={sources} initial={sources[0] ?? ''}>
+        {(sourcing) => (
+          <>
+            <section className="card answer">
+              <AnswerHead asked={question} headline={headline} status={status} />
+              <FactRows rows={rows} {...sourcing} />
+              <Limits limits={detail.finding.limits} />
+            </section>
+            {detail.finding.canFollowUp && (
+              <section className="card pad act">
+                <button
+                  className="btn primary"
+                  disabled={busy}
+                  onClick={() => void run(async () => {
+                    let { edit } = followUp?.state === 'returned'
+                      ? await call('POST /follow-ups/{order_id}/revise', { params, body: { expectedEdit: followUp.edit } })
+                      : await call('POST /follow-ups', { body: { orderId: id } });
+                    if (!detail.order.equipmentTag && !followUp) {
+                      ({ edit } = await call('PATCH /follow-ups/{order_id}', { params, body: { expectedEdit: edit, equipmentTag: 'P-204' } }));
+                    }
+                    await call('POST /follow-ups/{order_id}/submit', { params, body: { expectedEdit: edit } });
+                  })}
+                >
+                  Submit for approval
+                </button>
+                <SwitchTo person={session.personas.find((p) => p.role === 'coordinator')}>Continue as Alex</SwitchTo>
+                {followUp?.state}
+              </section>
+            )}
+            <ChangeProblem problem={problem} />
+          </>
+        )}
+      </WithSources>
     </Page>
-  );
-}
-
-function Investigation({ detail, followUp, reload }: {
-  detail: OrderDetail;
-  followUp: Parameters<typeof LiveFollowUp>[0]['followUp'];
-  reload: () => void;
-}) {
-  const { order, delivery, finding } = detail;
-  const claims = claimsOf(detail);
-  const lead = delivery?.source ?? claims.find((c) => !c.sources[0]?.includes(':Orders:'))?.sources[0] ?? order.source;
-  return (
-    <WithEvidence
-      sources={claimSources(claims)}
-      initial={lead}
-      main={(open, selected) => (
-        <Answer
-          heading={finding.canFollowUp ? `What is holding up ${order.id}?` : `What do the records show for ${order.id}?`}
-          status={followUp?.equipmentTag && finding.status === 'needs_input' ? 'answered' : finding.status}
-          claims={claims}
-          limits={finding.limits}
-          open={open}
-          selected={selected}
-        />
-      )}
-      extra={
-        finding.canFollowUp || followUp
-          ? (open, selected) => <LiveFollowUp detail={detail} followUp={followUp} reload={reload} open={open} selected={selected} />
-          : undefined
-      }
-    />
   );
 }

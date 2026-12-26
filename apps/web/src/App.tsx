@@ -7,15 +7,18 @@ import { Landing } from './pages/Landing';
 import { NotFound } from './pages/NotFound';
 import { Order } from './pages/Order';
 import { Orders } from './pages/Orders';
+import { Overview } from './pages/Overview';
 import { Report } from './pages/Report';
 import { Review } from './pages/Review';
 import { Run } from './pages/Run';
 import { Runs } from './pages/Runs';
 import { LiveProvider } from './live/LiveProvider';
 import { LiveRecords, LiveRuns, LiveShell } from './live/LiveShell';
+import { LiveCase } from './live/pages/LiveCase';
 import { LiveHistory } from './live/pages/LiveHistory';
 import { LiveOrder } from './live/pages/LiveOrder';
 import { LiveOrders } from './live/pages/LiveOrders';
+import { LiveOverview } from './live/pages/LiveOverview';
 import { LiveReport } from './live/pages/LiveReport';
 import { LiveReview } from './live/pages/LiveReview';
 import { LiveStart } from './live/pages/LiveStart';
@@ -32,6 +35,7 @@ const router = createHashRouter([
   {
     element: <Shell />,
     children: [
+      { path: '/overview', element: <Overview /> },
       { path: '/orders', element: <Orders /> },
       { path: '/orders/:id', element: <Order /> },
       { path: '/cases/:id', element: <Case /> },
@@ -50,14 +54,17 @@ const router = createHashRouter([
       {
         element: <LiveRecords />,
         children: [
+          { path: 'overview', element: <LiveOverview /> },
           { path: 'orders', element: <LiveOrders /> },
           { path: 'orders/:id', element: <LiveOrder /> },
+          { path: 'cases/:id', element: <LiveCase /> },
           { path: 'report', element: <LiveReport /> },
           { path: 'review', element: <LiveReview /> },
           { path: 'history', element: <LiveHistory /> },
         ],
       },
       { element: <LiveRuns />, children: runs },
+      { path: '*', element: <NotFound /> },
     ],
   },
 ]);

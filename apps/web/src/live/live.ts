@@ -20,6 +20,8 @@ export interface Live {
   /** Where a live page sends a visitor who has no workspace. */
   exitTo: string;
   call: Call;
+  /** Goes up after every change the server accepted, so counts in the frame can follow. */
+  changes: number;
   switchTo: (personId: string) => Promise<void>;
   texts: Texts;
   keepText: (field: string, text: string | null) => void;
@@ -46,13 +48,14 @@ const asProblem = (error: unknown) =>
 /**
  * Loads from the API, again whenever the person or workspace changes. What was already on the page
  * stays there while loading and after a failure, so a form is never taken away from its reader.
+ * A new `again` loads once more and keeps the old data on the page meanwhile.
  */
-export function useLoad<T>(name: string, load: (call: Call, signal: AbortSignal) => Promise<T>) {
+export function useLoad<T>(name: string, load: (call: Call, signal: AbortSignal) => Promise<T>, again = '') {
   const { call, session } = useWorkspace();
   const [round, setRound] = useState(0);
   const [data, setData] = useState<{ name: string; value: T } | null>(null);
   const [settled, setSettled] = useState<{ id: string; problem: Problem | null } | null>(null);
-  const id = [name, session.persona.id, session.expiresAt, round].join('|');
+  const id = [name, session.persona.id, session.expiresAt, round, again].join('|');
   const run = useEffectEvent((signal: AbortSignal) => load(call, signal));
 
   useEffect(() => {
