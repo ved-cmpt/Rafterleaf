@@ -2,6 +2,7 @@ import type { Page, Route } from '@playwright/test';
 import { API, approveVersion1, expect, openReview, test } from './fixtures';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const goLive = (page: Page) => page.getByRole('button', { name: /Go live/ });
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'Retry-After' };
 const healthy = (page: Page) => page.route(`${API}/health/live`, (route) => route.fulfill({ headers: cors, json: { status: 'ok' } }));
 const refusal = (route: Route, status: number, code: string, wait: number) =>
@@ -9,15 +10,15 @@ const refusal = (route: Route, status: number, code: string, wait: number) =>
 
 async function ask(page: Page) {
   await page.goto('/#/orders');
-  await button(page, 'Use the live server').click();
+  await goLive(page).click();
 }
 
 async function demoStillWorks(page: Page) {
-  await page.getByRole('link', { name: 'Work orders', exact: true }).click();
-  await page.getByRole('link', { name: 'WO-1044', exact: true }).click();
-  await button(page, 'Draft a follow-up').click();
-  await button(page, 'Submit version 1 for review').click();
-  await expect(page.getByRole('heading', { name: 'Version 1 is waiting for Jo' })).toBeVisible();
+  await page.getByRole('link', { name: 'Work orders' }).click();
+  await page.getByRole('main').getByRole('link', { name: /Install valve actuator/ }).click();
+  await button(page, 'Write the request').click();
+  await button(page, 'Submit for approval').click();
+  await expect(page.getByRole('heading', { name: 'Waiting for Jo' })).toBeVisible();
 }
 
 test('the built-in demo makes no request outside its own address', async ({ page, baseURL }) => {
@@ -26,13 +27,14 @@ test('the built-in demo makes no request outside its own address', async ({ page
     if (new URL(r.url()).origin !== baseURL) outside.push(r.url());
   });
   await page.goto('/');
-  for (const path of ['orders', 'cases/revision-rc07', 'cases/conflict-1048', 'cases/no-date-1044', 'report', 'history', 'runs', 'runs/delivery-1042', 'live']) {
+  for (const path of ['overview', 'orders', 'cases/revision-rc07', 'cases/conflict-1048', 'cases/no-date-1044', 'report', 'review', 'history', 'runs', 'runs/delivery-1042', 'live']) {
     await page.goto(`/#/${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   }
   await openReview(page);
   await approveVersion1(page);
-  await expect(page.getByText('FU-1042')).toBeVisible();
+  await expect(page.getByText(/FU-1042/).first()).toBeVisible();
+  await page.getByRole('button', { name: /Switch person/ }).click();
   await button(page, 'Reset demo').click();
   await page.waitForLoadState('networkidle');
   expect(outside).toEqual([]);
@@ -49,21 +51,22 @@ test.describe('starting the live server', () => {
     await page.clock.runFor(20_000);
     await expect(page.getByText('20 seconds so far.')).toBeVisible();
     await demoStillWorks(page);
-    await expect(page.getByText(/^Waiting for the live server, 2\d seconds$/)).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Waking server, 2\d s ?Cancel$/ })).toBeVisible();
     await page.clock.runFor(60_000);
-    await expect(page.getByText(/^Waiting for the live server, 8\d seconds$/)).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Waking server, 8\d s ?Cancel$/ })).toBeVisible();
     await page.clock.runFor(15_000);
-    await page.getByRole('link', { name: 'The live server did not start. See why' }).click();
+    await page.getByRole('link', { name: /Live did not start/ }).click();
     await expect(page.getByRole('alert')).toContainText('The live server did not answer within 90 seconds.');
     await page.getByRole('link', { name: 'Return to the built-in demo' }).click();
-    await expect(page.getByRole('row', { name: /WO-1044/ })).toContainText('Follow-up: waiting for review');
+    await expect(page).toHaveURL(/overview$/);
+    await expect(page.getByRole('link', { name: 'Review 1 waiting' })).toBeVisible();
   });
 
   test('waiting can be cancelled', async ({ page }) => {
     let calls = 0;
     await page.route(`${API}/**`, () => void calls++);
     await ask(page);
-    await button(page, 'Cancel').click();
+    await page.getByRole('main').getByRole('button', { name: 'Cancel' }).click();
     await expect(button(page, 'Start a live workspace')).toBeVisible();
     await expect(page.getByRole('alert')).toHaveCount(0);
     await demoStillWorks(page);
@@ -112,7 +115,7 @@ test.describe('starting the live server', () => {
   test('no network', async ({ page, context }) => {
     await page.goto('/#/orders');
     await context.setOffline(true);
-    await button(page, 'Use the live server').click();
+    await goLive(page).click();
     await expect(page.getByRole('alert')).toContainText('This device is offline.');
     await demoStillWorks(page);
   });
