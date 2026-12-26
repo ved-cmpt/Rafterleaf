@@ -18,7 +18,7 @@ import { WithSources } from './WithSources';
 const JOBS: { who: string; what: string; icon: Icon }[] = [
   { who: 'Python code', icon: RouteIcon, what: 'Reads the records. Decides dates, gaps, current revisions, statuses and permissions.' },
   { who: 'The model', icon: Bot, what: 'Picks the kind of question and words the answer. It cannot change a record or approve anything.' },
-  { who: 'The checker', icon: ShieldCheck, what: 'Compares every claim with its records. A bad answer goes back once, then it is withheld.' },
+  { who: 'The checker', icon: ShieldCheck, what: 'Compares every claim with its records. A failed answer goes back once, and is withheld if it fails again.' },
   { who: 'A person', icon: UserRound, what: 'Confirms the equipment tag, settles conflicts and decides on every follow-up.' },
 ];
 
