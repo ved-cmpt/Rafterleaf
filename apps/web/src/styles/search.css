@@ -24,7 +24,8 @@
 }
 
 .palette-field:focus-within { box-shadow: inset 0 -2px 0 var(--leaf); }
-.palette-list { max-height: 52vh; overflow: auto; padding-bottom: 10px; }
+.palette [role='listbox'] { max-height: 52vh; overflow: auto; }
+.palette-list { padding-bottom: 10px; }
 .palette h2 { font: 600 13.5px var(--text); letter-spacing: 0; color: var(--soft); padding: 13px 18px 5px; }
 .palette-list > p { padding: 16px 18px 8px; color: var(--soft); }
 

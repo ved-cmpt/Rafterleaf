@@ -54,8 +54,17 @@ export function Profile({ people, current, onSwitch, busy = false, action, compa
     const outside = (e: PointerEvent) => {
       if (!box.current?.contains(e.target as Node)) setOpen(false);
     };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      trigger.current?.focus();
+    };
     document.addEventListener('pointerdown', outside);
-    return () => document.removeEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+    };
   }, [open]);
 
   const close = () => {
@@ -66,9 +75,6 @@ export function Profile({ people, current, onSwitch, busy = false, action, compa
   return (
     <div
       ref={box}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && open) close();
-      }}
       onBlur={(e) => {
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}

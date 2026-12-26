@@ -47,7 +47,7 @@ export interface FrameProps {
   children: ReactNode;
 }
 
-const Waiting = ({ n }: { n: number }) => (n > 0 ? <><em className="hot" aria-hidden="true">{n}</em><span className="sr-only">, {n} waiting</span></> : null);
+const Waiting = ({ n }: { n: number }) => (n > 0 ? <><em className="hot" aria-hidden="true">{n}</em><span className="sr-only">{n} waiting</span></> : null);
 
 /** The sidebar, top bar and phone tab bar around every page of the demo and the live workspace. */
 export function Frame({ at, base, orderCount, waiting, label, phoneLabel = label, source, profile, search, notice, noticeOf, children }: FrameProps) {
