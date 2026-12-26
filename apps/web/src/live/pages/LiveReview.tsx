@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { CASES } from '../../domain/cases';
 import { formatDate } from '../../domain/dates';
 import { Callout } from '../../ui/Chip';
 import { TriangleAlert } from '../../ui/icons';
+import { useQuery } from '../../ui/query';
 import { WasNow } from '../../ui/Request';
 import { Decision, Reason, ReviewCard, ReviewView, type ReviewItem, type ReviewState } from '../../ui/ReviewView';
 import type { ChangeOut, FollowUpOut, VersionOut } from '../api-types';
@@ -143,7 +144,7 @@ const shownState = (state: FollowUpOut['state']): ReviewState => (state === 'nee
 
 export function LiveReview() {
   const { session: { personas } } = useWorkspace();
-  const asked = useSearchParams()[0].get('order');
+  const asked = useQuery('order');
   const load = useLoad('review', async (call, signal) => {
     const [followUps, orders] = await Promise.all([call('GET /follow-ups', { signal }), allOrders(call, signal)]);
     return { followUps: followUps.items, orders };

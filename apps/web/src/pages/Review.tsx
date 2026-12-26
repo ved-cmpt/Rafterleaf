@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
 import { PEOPLE } from '../data/seed';
 import { CASES } from '../domain/cases';
 import { formatDate } from '../domain/dates';
@@ -12,6 +12,7 @@ import { Callout } from '../ui/Chip';
 import { useDemo } from '../ui/demo';
 import { useFocusOnChange } from '../ui/focus';
 import { CircleCheckBig, CircleQuestion, Flask, TriangleAlert } from '../ui/icons';
+import { useQuery } from '../ui/query';
 import { RecordChanges } from '../ui/Request';
 import { Decision, Reason, ReviewCard, ReviewView, type ReviewItem, type ReviewState } from '../ui/ReviewView';
 
@@ -185,7 +186,7 @@ function shownState({ state, versions, decisions }: FollowUp): ReviewState {
 
 export function Review() {
   const { state } = useDemo();
-  const asked = useSearchParams()[0].get('order');
+  const asked = useQuery('order');
   const entries = Object.values(state.followUps).flatMap((followUp) => {
     const version = latestVersion(followUp);
     if (!version) return [];
