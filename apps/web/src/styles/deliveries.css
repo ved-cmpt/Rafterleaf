@@ -1,1 +1,41 @@
-/* Styles for the deliveries screen only. */
+.deliveries-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
+
+/* The whole row opens the work order. The source button sits on top of it. */
+.deliveries-rows > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto auto;
+  gap: 13px;
+  align-items: center;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+}
+
+.deliveries-rows > li:hover { background: var(--hover); }
+.deliveries-rows > li:last-child { border-radius: 0 0 14px 14px; }
+.deliveries-rows a { font-weight: 650; }
+.deliveries-rows a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.deliveries-rows a:focus-visible { outline: none; }
+.deliveries-rows a:focus-visible::after { outline: 3px solid var(--blue-mark); outline-offset: -3px; }
+.deliveries-rows p { color: var(--soft); font-size: 14px; }
+.deliveries-rows .cite { position: relative; }
+.deliveries-rows > li > .lucide { color: #6d8077; }
+.deliveries-none { padding: 14px 18px; border-top: 1px solid var(--line); color: var(--soft); }
+
+@media (max-width: 1180px) {
+  .deliveries-two { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .deliveries-rows > li { grid-template-columns: 42px minmax(0, 1fr) auto; }
+  .deliveries-rows > li > .lucide { grid-column: 3; grid-row: 1; }
+  .deliveries-rows .cite { grid-column: 2 / -1; justify-self: start; }
+}
+
+@media print {
+  .deliveries-two .toggle,
+  .deliveries-all,
+  .deliveries-rows > li > .lucide,
+  .source { display: none !important; }
+  .deliveries-rows .cite { border: 0; }
+}

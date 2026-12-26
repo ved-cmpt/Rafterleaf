@@ -1,1 +1,29 @@
-/* Styles for the history screen only. */
+.history-head .end { font-weight: 500; color: var(--soft); }
+.history-steps { padding: 0 20px 10px; }
+
+.history-steps > li { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 14px; position: relative; }
+.history-steps > li > div { padding: 10px 0 18px; overflow-wrap: anywhere; }
+.history-steps .tile { width: 38px; height: 38px; margin-top: 4px; border-radius: 50%; position: relative; z-index: 1; }
+.history-steps b { font-weight: 650; }
+.history-steps a,
+.history-record { white-space: nowrap; }
+.history-steps .quiet { font-size: 14px; }
+.history-steps time { color: var(--soft); font-size: 14px; padding-top: 11px; white-space: nowrap; }
+
+/* The line that joins one step to the next */
+.history-steps > li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 20px;
+  bottom: -14px;
+  width: 2px;
+  background: var(--line);
+}
+
+.history-start { margin-top: 16px; }
+
+@media (max-width: 480px) {
+  .history-steps { padding: 0 14px 8px; }
+  .history-steps > li { gap: 10px; }
+}
