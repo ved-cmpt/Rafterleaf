@@ -121,6 +121,8 @@ button.data-source:hover { background: var(--ever-2); }
   font-weight: 600;
 }
 
+.me small::first-letter,
+.menu small::first-letter { text-transform: uppercase; }
 .me .lucide { margin-left: auto; }
 
 .avatar {
