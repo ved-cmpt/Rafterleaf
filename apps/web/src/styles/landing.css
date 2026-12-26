@@ -79,7 +79,6 @@
 .landing-shot .source { display: block; }
 .landing-shot .source-body { min-height: 0; }
 .landing-timeline { padding-top: 12px; }
-.landing-steps h2 { font-size: 18px; }
 
 .landing-ai .landing-lead { color: #cfe6da; }
 .landing-ai ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 40px 0 30px; }

@@ -40,7 +40,7 @@ export function DemoFollowUp({ facts, issue, sourcing }: { facts: Facts; issue: 
         revise: step('revise'),
         review: () => {
           act({ type: 'switch_role', role: 'supervisor' });
-          void navigate('/review');
+          void navigate(`/review?order=${facts.order.id}`);
         },
         takeOver: () => act({ type: 'switch_role', role: 'coordinator' }),
       }}

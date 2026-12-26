@@ -10,9 +10,6 @@
 .order-next > .btn { margin-top: 14px; }
 
 .order-questions { margin-top: 16px; }
-.order-questions .chip.red { color: var(--red); }
-.order-questions .chip.amber { color: var(--amber); }
-.order-questions .chip.green { color: var(--green); }
 
 /* Label lines above and below set the height. */
 .order-track {
@@ -117,9 +114,6 @@
   .order-next { padding: 16px; }
 
   /* A long question wraps beside its icon, with the status under it. */
-  .order-answer .asked { display: block; }
-  .order-answer .asked > .lucide { margin-right: 8px; vertical-align: -4px; }
-  .order-answer .asked .chip { display: flex; width: fit-content; margin-top: 8px; }
 
   .order-questions .links > li > a { grid-template-columns: 42px minmax(0, 1fr); }
   .order-questions .links .chip { grid-column: 2; justify-self: start; }

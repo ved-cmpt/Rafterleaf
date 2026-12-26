@@ -1,27 +1,20 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { CASES } from '../../domain/cases';
-import { formatDate } from '../../domain/dates';
 import { Callout } from '../../ui/Chip';
 import { TriangleAlert } from '../../ui/icons';
 import { useQuery } from '../../ui/query';
 import { WasNow } from '../../ui/Request';
 import { Decision, Reason, ReviewCard, ReviewView, type ReviewItem, type ReviewState } from '../../ui/ReviewView';
-import type { ChangeOut, FollowUpOut, VersionOut } from '../api-types';
+import type { FollowUpOut, VersionOut } from '../api-types';
 import { DeliveryNote } from '../DeliveryNote';
 import { useChange, useLoad, useWorkspace } from '../live';
+import { recordChange } from '../records';
 import { allOrders } from '../records';
 import { ChangeProblem, KeptText, LoadStatus, SwitchTo } from '../Status';
 import { reasonField } from '../store';
 
 const EXAMPLE = CASES.find((c) => c.id === 'delivery-1042')?.orderId ?? '';
-
-/** "delivery.expected" and "2027-05-26" as "Delivery expected" and "May 26". */
-const recordChange = ({ field, submitted, current }: ChangeOut) => {
-  const show = (value: string | null) => (value === null ? 'blank' : /^\d{4}-\d\d-\d\d$/.test(value) ? formatDate(value) : value);
-  const words = field.replace('.', ' ').replaceAll('_', ' ');
-  return { label: words.charAt(0).toUpperCase() + words.slice(1), was: show(submitted), now: show(current) };
-};
 
 interface Entry {
   item: ReviewItem;

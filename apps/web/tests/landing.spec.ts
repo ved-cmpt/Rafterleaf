@@ -13,7 +13,7 @@ test('landing: fits every width and has no accessibility violations', async ({ p
 
 test('landing with every question open: fits every width and has no accessibility violations', async ({ page }) => {
   await page.goto('/');
-  for (const summary of await page.locator('summary').all()) await summary.click();
+  for (const summary of await page.locator('summary:not([inert] *)').all()) await summary.click();
   await fits(page);
 });
 

@@ -1,5 +1,6 @@
 import type { Facts } from '../domain/brief';
-import type { DocumentOut, FollowUpOut, OrderDetail, OrderListItem } from './api-types';
+import { formatDate } from '../domain/dates';
+import type { ChangeOut, DocumentOut, FollowUpOut, OrderDetail, OrderListItem } from './api-types';
 import type { Call } from './live';
 
 /** Every page of the work order list. */
@@ -62,3 +63,10 @@ export async function loadAllFacts(call: Call, signal: AbortSignal) {
   );
   return { facts, followUps: followUps.items };
 }
+
+/** "delivery.expected" and "2027-05-26" as "Delivery expected" and "May 26". */
+export const recordChange = ({ field, submitted, current }: ChangeOut) => {
+  const show = (value: string | null) => (value === null ? 'blank' : /^\d{4}-\d\d-\d\d$/.test(value) ? formatDate(value) : value);
+  const words = field.replace('.', ' ').replaceAll('_', ' ');
+  return { label: words.charAt(0).toUpperCase() + words.slice(1), was: show(submitted), now: show(current) };
+};

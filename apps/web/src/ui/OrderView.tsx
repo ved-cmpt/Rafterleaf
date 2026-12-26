@@ -20,12 +20,14 @@ import { WithSources } from './WithSources';
  * use it, in the demo, in live mode and in the pictures on the landing page, so it reads nothing
  * but its props.
  */
-export function AnswerView({ base, here, title, chip, caseId, facts, notice, brief, track, limits = [], next, children }: {
+export function AnswerView({ base, here, title, tabTitle = title, chip, caseId, facts, notice, brief, track, limits = [], next, children }: {
   /** "/live" or "". */
   base: string;
   /** The last part of the breadcrumb. */
   here: string;
   title: string;
+  /** For the browser tab, when it says more than the heading. */
+  tabTitle?: string;
   chip?: ReactNode;
   /** The guided question that has a recorded AI run. */
   caseId?: string;
@@ -43,7 +45,8 @@ export function AnswerView({ base, here, title, chip, caseId, facts, notice, bri
   const sources = [...new Set(brief?.rows.flatMap((r) => r.sources))];
   return (
     <Page
-      title={title}
+      title={tabTitle}
+      heading={title}
       crumb={<><Link to={`${base}/orders`}>Work orders</Link><ChevronRight /><span aria-current="page">{here}</span></>}
       chip={chip}
       actions={caseId && <Link className="btn small" to={`${base}${runPath(caseId)}`}><Bot />See the AI answer</Link>}
@@ -94,6 +97,7 @@ export function OrderView({ id, base, today, facts, limits, followUp, ...rest }:
       base={base}
       here={id}
       title={facts?.order.title ?? id}
+      tabTitle={facts ? `${id} ${facts.order.title}` : id}
       chip={status && <StatusChip status={status} />}
       caseId={caseFor(id)?.id}
       facts={facts && <OrderFacts facts={facts} />}

@@ -1,18 +1,16 @@
 import type { ReactNode } from 'react';
-import { TODAY } from '../data/seed';
+import { PEOPLE, TODAY } from '../data/seed';
 import { briefFor, factsOf, type BriefRow, type Facts } from '../domain/brief';
 import { formatDate } from '../domain/dates';
 import { resolveSource } from '../domain/evidence';
 import { allFindings, findingFor, findOrder } from '../domain/findings';
-import { initialState, reduce } from '../domain/workflow';
-import { AnswerHead, FactRows } from './AnswerCard';
-import { StatusChip } from './Chip';
+import { initialState } from '../domain/workflow';
 import type { Sourcing } from './Citation';
 import { DemoContext } from './demo';
+import { FollowUpCard } from './FollowUpCard';
 import { Frame } from './Frame';
 import { ORDER_STATUS } from './labels';
-import { Page } from './Page';
-import { RequestBox } from './Request';
+import { OrderView } from './OrderView';
 import { demoFrame } from './Shell';
 import { SourcePanel } from './SourcePanel';
 import { StillContext } from './still';
@@ -40,29 +38,16 @@ function Picture({ className, children }: { className: string; children: ReactNo
 function featured() {
   const order = findOrder('WO-1042');
   if (!order) throw new Error('The landing page needs WO-1042');
-  const facts = factsOf(findingFor(order));
-  return { order, facts, brief: briefFor(facts, ORDER_STATUS[order.status].label) };
+  const finding = findingFor(order);
+  const facts = factsOf(finding);
+  return { order, finding, facts, brief: briefFor(facts, ORDER_STATUS[order.status].label) };
 }
 
-const { order: ORDER, facts: FACTS, brief: BRIEF } = featured();
-const SOURCES = [...new Set(BRIEF.rows.flatMap((row) => row.sources))];
+const { order: ORDER, finding: FINDING, facts: FACTS, brief: BRIEF } = featured();
 const sourceOf = (kind: BriefRow['kind']) => BRIEF.rows.find((row) => row.kind === kind)?.sources[0] ?? '';
 
 /** What stands inside the app frame in the first picture. */
-function OrderScreen() {
-  const [first = ''] = SOURCES;
-  return (
-    <Page title={ORDER.title} chip={<StatusChip status={ORDER_STATUS[ORDER.status]} />}>
-      <div className="split">
-        <section className="card answer">
-          <AnswerHead asked={BRIEF.question} headline={BRIEF.headline} status={BRIEF.status} />
-          <FactRows rows={BRIEF.rows} {...STILL} selected={first} />
-        </section>
-        <SourcePanel sources={SOURCES} selected={first} />
-      </div>
-    </Page>
-  );
-}
+const OrderScreen = () => <OrderView id={ORDER.id} base="" today={TODAY} facts={FACTS} limits={FINDING.limits} />;
 
 /** The app frame around the work order page, cropped at the bottom. */
 export function OrderPicture() {
@@ -100,23 +85,24 @@ export function SourcePicture() {
   );
 }
 
-const TAG = FACTS.zoneAssets[0]?.tag ?? '';
-
-/** What stands inside the third picture. */
-function FollowUpCard() {
-  const state = (['start', 'confirm_tag'] as const).reduce((s, type) => reduce(s, { type, orderId: ORDER.id, tag: TAG }), FRESH.state);
-  const followUp = state.followUps[ORDER.id];
-  return (
-    <section className="card pad">
-      <h2>Ask receiving to confirm the date</h2>
-      <RequestBox facts={[['Purchase order', ORDER.poNumber], ['Equipment tag', followUp?.equipmentTag]]}>{followUp?.request}</RequestBox>
-      <div className="act"><button type="button" className="btn primary">Submit for approval</button></div>
-    </section>
-  );
-}
+/** What stands inside the third picture: the first step, with a tag picked but not confirmed. */
+const FollowUpStep = () => (
+  <FollowUpCard
+    facts={FACTS}
+    issue={FINDING.summary}
+    followUp={null}
+    text=""
+    me={{ name: PEOPLE.coordinator.name, role: 'coordinator' }}
+    coordinator={PEOPLE.coordinator.name}
+    supervisor={PEOPLE.supervisor.name}
+    sourcing={STILL}
+    historyPath="/history"
+    picked={FACTS.zoneAssets[0]?.tag}
+  />
+);
 
 export function FollowUpPicture() {
-  return <Picture className="landing-shot landing-steps"><FollowUpCard /></Picture>;
+  return <Picture className="landing-shot landing-steps"><FollowUpStep /></Picture>;
 }
 
 /** What each picture shows, for people who cannot see it. */

@@ -83,7 +83,7 @@
 .links > li > a:hover { background: var(--hover); }
 .links > li:last-child > a { border-radius: 0 0 14px 14px; }
 .links b { display: block; font-weight: 650; }
-.links span { color: var(--soft); font-size: 14px; }
+.links div > span { color: var(--soft); font-size: 14px; }
 .links a > .lucide { color: #6d8077; }
 
 /* An answer: the question and the result on green, then one row for each record */
@@ -201,7 +201,7 @@ textarea {
 .callout > div { flex: 1; min-width: 0; }
 .callout p + p { margin-top: 4px; }
 .callout .act { margin-top: 10px; }
-.callout .btn { color: var(--ink); }
+.callout .btn:not(.primary) { color: var(--ink); }
 .callout a:not(.btn) { color: inherit; }
 
 .empty { padding: 52px 24px; text-align: center; }
@@ -212,8 +212,9 @@ textarea {
 
 @media (max-width: 960px) {
   .answer-head { padding: 18px 16px; }
-  .answer-head .asked { flex-wrap: wrap; }
-  .answer-head .chip { margin-left: 0; }
+  .answer-head .asked { display: block; }
+  .answer-head .asked > .lucide { margin-right: 8px; vertical-align: -4px; }
+  .answer-head .asked .chip { display: flex; width: fit-content; margin: 8px 0 0; }
   .rows > li { flex-wrap: wrap; padding: 13px 16px; }
   .rows .cites { padding-left: 50px; justify-content: flex-start; width: 100%; }
   .toggle { padding: 12px 16px; }

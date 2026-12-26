@@ -55,8 +55,7 @@ const press = (page: Page, name: string) => page.getByRole('button', { name, exa
 /** Confirms the tag and submits version 1 of the WO-1042 follow-up as the coordinator. */
 export async function submitFollowUp(page: Page) {
   await page.goto('/#/orders/WO-1042');
-  const tag = page.getByRole('radio', { name: /P-204/ });
-  if (await tag.count()) await tag.check();
+  await page.getByRole('radio', { name: /P-204/ }).check();
   await press(page, 'Confirm P-204');
   await press(page, 'Submit for approval');
 }

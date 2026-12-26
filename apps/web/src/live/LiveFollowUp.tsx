@@ -1,22 +1,15 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { formatDate } from '../domain/dates';
 import type { Facts } from '../domain/brief';
 import type { Sourcing } from '../ui/Citation';
 import { FollowUpCard } from '../ui/FollowUpCard';
 import { WasNow } from '../ui/Request';
-import type { ChangeOut, FollowUpOut, PersonaOut } from './api-types';
+import type { FollowUpOut, PersonaOut } from './api-types';
 import { DeliveryNote } from './DeliveryNote';
 import { useChange, useWorkspace } from './live';
+import { recordChange } from './records';
 import { ChangeProblem, KeptText } from './Status';
 import { requestField } from './store';
-
-/** "delivery.expected" and "2027-05-26" as "Delivery expected" and "May 26". */
-const recordChange = ({ field, submitted, current }: ChangeOut) => {
-  const show = (value: string | null) => (value === null ? 'blank' : /^\d{4}-\d\d-\d\d$/.test(value) ? formatDate(value) : value);
-  const words = field.replace('.', ' ').replaceAll('_', ' ');
-  return { label: words.charAt(0).toUpperCase() + words.slice(1), was: show(submitted), now: show(current) };
-};
 
 /** The follow-up on the live server. Typed text stays in this tab until the server has it. */
 export function LiveFollowUp({ facts, issue, followUp: loaded, reload, sourcing }: {
@@ -108,7 +101,7 @@ export function LiveFollowUp({ facts, issue, followUp: loaded, reload, sourcing 
         revise: on(({ edit }) => call('POST /follow-ups/{order_id}/revise', { params, body: { expectedEdit: edit } })),
         review: () => void run(async () => {
           if (supervisor && persona.role !== 'supervisor') await switchTo(supervisor.id);
-          void navigate('/live/review');
+          void navigate(`/live/review?order=${facts.order.id}`);
         }),
         takeOver: () => {
           if (coordinator) void run(() => switchTo(coordinator.id));

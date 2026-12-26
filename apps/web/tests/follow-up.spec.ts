@@ -101,7 +101,7 @@ test('a version that was sent back shows the reason and leads to version 2', asy
 
   const changes = card(page).locator('.changes');
   await expect(changes).toContainText('Changes since version 1');
-  await expect(changes).toContainText('Nothing changed yet.');
+  await expect(changes).toContainText('Nothing changed.');
   await request(page).fill('Confirm the May 21 delivery of PO-318 and name the carrier.');
   await expect(changes.locator('del')).toContainText('Please confirm whether PO-318');
   await expect(changes.locator('ins')).toContainText('name the carrier');
