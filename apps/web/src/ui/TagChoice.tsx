@@ -42,9 +42,8 @@ export function TagChoice({ orderId, choices, sourcing, disabled, keep, onKeep, 
       )}
       <div className="act">
         <button type="submit" className="btn primary" disabled={!tag || disabled}>{tag ? `Confirm ${tag}` : 'Confirm tag'}</button>
-        {keep
-          ? <button type="button" className="btn" onClick={onKeep}>Keep {keep}</button>
-          : <p>Needed before you can send: equipment tag.</p>}
+        {keep && <button type="button" className="btn" onClick={onKeep}>Keep {keep}</button>}
+        {!keep && !tag && <p>Needed before you can send: equipment tag.</p>}
       </div>
     </form>
   );

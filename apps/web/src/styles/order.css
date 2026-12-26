@@ -10,6 +10,9 @@
 .order-next > .btn { margin-top: 14px; }
 
 .order-questions { margin-top: 16px; }
+.order-questions .chip.red { color: var(--red); }
+.order-questions .chip.amber { color: var(--amber); }
+.order-questions .chip.green { color: var(--green); }
 
 /* Label lines above and below set the height. */
 .order-track {
@@ -17,7 +20,7 @@
   --middle: calc(var(--above) * var(--row) + 20px);
   position: relative;
   height: calc(var(--middle) + var(--below) * var(--row) + 20px);
-  margin: 6px 46px 4px;
+  margin: 6px 56px 4px 46px;
   font-size: 13px;
   line-height: var(--row);
 }
@@ -55,7 +58,7 @@
   background: #fff;
 }
 
-.order-track-point.unknown i { border-style: dotted; }
+.order-track-point.unknown i { border-style: dashed; }
 .order-track-point span { position: absolute; transform: translateX(-50%); text-align: center; white-space: nowrap; color: var(--ink); }
 .order-track-point .above { bottom: calc(100% - var(--middle) + 14px); }
 .order-track-point .below { top: calc(var(--middle) + 14px); }
@@ -112,10 +115,20 @@
 
 @media (max-width: 960px) {
   .order-next { padding: 16px; }
+
+  /* A long question wraps beside its icon, with the status under it. */
+  .order-answer .asked { display: block; }
+  .order-answer .asked > .lucide { margin-right: 8px; vertical-align: -4px; }
+  .order-answer .asked .chip { display: flex; width: fit-content; margin-top: 8px; }
+
+  .order-questions .links > li > a { grid-template-columns: 42px minmax(0, 1fr); }
+  .order-questions .links .chip { grid-column: 2; justify-self: start; }
+  .order-questions .links a > .lucide { display: none; }
   .follow-choices { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 480px) {
   .order-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; }
-  .order-track { margin-inline: 44px; font-size: 12px; }
+  .order-track { margin-inline: 48px; font-size: 12px; }
+  .follow .request .link { display: block; margin: 0; }
 }

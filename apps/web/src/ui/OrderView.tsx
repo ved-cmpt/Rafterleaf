@@ -54,7 +54,7 @@ export function AnswerView({ base, here, title, chip, caseId, facts, notice, bri
         <WithSources sources={sources} initial={sources[0] ?? ''}>
           {(sourcing) => (
             <>
-              <section className="card answer">
+              <section className="card answer order-answer">
                 <AnswerHead asked={brief.question} headline={brief.headline} status={brief.status} />
                 {track}
                 <FactRows rows={brief.rows} {...sourcing} />

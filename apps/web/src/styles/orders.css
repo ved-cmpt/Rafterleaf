@@ -1,4 +1,5 @@
 /* The work order list */
+.orders-card { overflow: hidden; }
 .orders-bar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 12px 14px; border-bottom: 1px solid var(--line); }
 .orders-bar .tabs { padding: 0; border: 0; }
 .orders-tools { display: flex; gap: 8px; margin-left: auto; }
@@ -19,7 +20,6 @@
 .orders-table tbody tr { position: relative; }
 .orders-table tbody tr:hover { background: var(--hover); }
 .orders-table tbody tr:last-child > * { border-bottom: 0; }
-.orders-table tbody tr:last-child { border-radius: 0 0 14px 14px; }
 .orders-table b { display: block; font-weight: 650; }
 .orders-table a span,
 .orders-table small { display: block; color: var(--soft); font-size: 13.5px; }
@@ -54,12 +54,12 @@
   .orders-table tbody tr:last-child { border-bottom: 0; }
   .orders-table tbody th,
   .orders-table tbody td { padding: 0; border: 0; }
-  .orders-table tbody th { flex: 1 1 60%; }
+  .orders-table tbody th:first-child { flex: 1 1 60%; padding: 0; }
   .orders-table .wide { display: none; }
   .orders-planned::before { content: 'Planned '; color: var(--soft); font-size: 13.5px; }
   .orders-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .orders-chips .chip + .chip { margin: 0; }
-  .orders-no-tag::before { content: 'Equipment '; color: var(--soft); font-size: 13.5px; }
+  .orders-no-tag::before { content: 'Equipment'; margin-right: 6px; color: var(--soft); font-size: 13.5px; }
 }
 
 @media (max-width: 480px) {

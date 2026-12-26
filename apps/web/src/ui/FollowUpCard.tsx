@@ -66,6 +66,9 @@ export interface FollowUpCardProps {
 const nothing = () => undefined;
 const NO_ACTIONS: FollowUpActions = { confirm: nothing, start: nothing, write: nothing, submit: nothing, revise: nothing, review: nothing, takeOver: nothing };
 
+/** The first version needs no number. */
+const versionFact = (n: number): [string, ReactNode][] => (n > 1 ? [['Version', n]] : []);
+
 const STEPS = ['Confirm the tag', 'Send the request', 'Supervisor approves'];
 
 function Steps({ now }: { now: number }) {
@@ -185,7 +188,7 @@ export function FollowUpCard({
                 </>,
               ],
               ['To', 'Receiving'],
-              ...(next > 1 ? [['Version', next] as [string, ReactNode]] : []),
+              ...versionFact(next),
             ]}
           >
             <label className="field" htmlFor={requestId}>Request to receiving</label>
@@ -204,7 +207,7 @@ export function FollowUpCard({
       {version && !editing && (
         <>
           {(rework || waiting) && recordChanges}
-          <RequestBox facts={[['Purchase order', version.poNumber], ['Equipment', version.equipmentTag], ['To', 'Receiving'], ['Version', version.number]]}>
+          <RequestBox facts={[['Purchase order', version.poNumber], ['Equipment', version.equipmentTag], ['To', 'Receiving'], ...versionFact(version.number)]}>
             <p>{version.request}</p>
           </RequestBox>
           {problem}
@@ -227,8 +230,10 @@ export function FollowUpCard({
       {state === 'approved' && <div className="act"><Link className="btn" to={historyPath}>See the history</Link></div>}
 
       {writing && !canWrite && (
-        <Callout tone="amber" icon={UserRound}>
-          <p>You are acting as {me.name}, the {me.role}. Only {coordinator} can write the request.</p>
+        <>
+          <Callout tone="amber" icon={UserRound}>
+            <p>You are acting as {me.name}, the {me.role}. Only {coordinator} can write the request.</p>
+          </Callout>
           <div className="act">
             <button
               type="button"
@@ -243,7 +248,7 @@ export function FollowUpCard({
             </button>
           </div>
           {(editing || !version) && problem}
-        </Callout>
+        </>
       )}
       {busy && <p className="follow-busy" role="status">Waiting for the live server to answer.</p>}
       {children}
