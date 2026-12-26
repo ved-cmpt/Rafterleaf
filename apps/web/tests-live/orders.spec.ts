@@ -142,7 +142,7 @@ test('from the tag to an approved version 2, with one return', async ({ page, ap
   await expect(button(page, 'Prepare version 2')).toBeVisible();
   await expect(title(page)).toBeFocused();
   await press(page, 'Prepare version 2');
-  await expect(card(page).locator('.changes')).toContainText('Nothing changed yet.');
+  await expect(card(page).locator('.changes')).toContainText('Nothing changed.');
   await request(page).fill(TYPED);
   await expect(card(page).locator('.changes ins')).toContainText('name the carrier');
   await press(page, 'Submit for approval');

@@ -22,29 +22,37 @@ export { expect };
 
 export const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
 export const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { name });
-export const strip = (page: Page) => page.getByRole('complementary', { name: 'About this workspace' });
+export const label = (page: Page) => page.locator('.label, .phone-label').locator('visible=true');
+export const nav = (page: Page, name: string | RegExp) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name });
+
+/** Acts as another person through the profile menu. */
+export async function actAs(page: Page, name: string) {
+  await page.getByRole('button', { name: /Switch person/ }).click();
+  await page.getByRole('group', { name: 'Profile menu' }).getByRole('button', { name: new RegExp(`^${name}`) }).click();
+  await expect(page.getByRole('button', { name: /Switch person/ })).toContainText(name);
+}
 
 /** Starts a workspace from the built-in demo, as a visitor would. */
 export async function startLive(page: Page) {
   await page.goto('/#/orders');
-  await press(page, 'Use the live server');
-  await expect(strip(page)).toContainText('Live server · your own workspace, expires in 2 hours');
-  await expect(page.getByRole('row', { name: /WO-1042/ })).toBeVisible();
+  await page.getByRole('button', { name: /Go live/ }).click();
+  await expect(label(page)).toHaveText('Live server, expires in 2 hours');
+  await expect(page).toHaveURL(/live\/overview$/);
+  await expect(heading(page, /need attention$/)).toBeVisible();
 }
 
 export async function draftWithTag(page: Page) {
-  await page.getByRole('link', { name: 'WO-1042', exact: true }).click();
-  await press(page, 'Draft a follow-up');
+  await page.goto('/#/live/orders/WO-1042');
   await page.getByRole('radio', { name: /P-204/ }).check();
   await press(page, 'Confirm P-204');
-  await expect(page.getByRole('button', { name: 'Submit version 1 for review' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Submit for approval' })).toBeEnabled();
 }
 
 export async function submitAndReview(page: Page) {
   await draftWithTag(page);
-  await press(page, 'Submit version 1 for review');
-  await press(page, 'Switch to Jo and review');
-  await expect(heading(page, 'Waiting for a decision: WO-1042, version 1')).toBeVisible();
+  await press(page, 'Submit for approval');
+  await press(page, 'Continue as Jo');
+  await expect(page.getByRole('button', { name: 'Approve', exact: true })).toBeVisible();
 }
 
 export const savedToken = (page: Page) =>
@@ -53,7 +61,7 @@ export const savedToken = (page: Page) =>
 export async function fitsAndIsAccessible(page: Page) {
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  for (const width of [360, 768, 1024, 1440]) {
+  for (const width of [360, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `sideways scroll at ${width}px`).toBeLessThanOrEqual(0);

@@ -14,6 +14,11 @@ export default defineConfig<{ api: string }>({
   reporter: 'list',
   use: { ...devices['Desktop Chrome'], baseURL: SITE, viewport: { width: 1440, height: 900 }, api: API },
   outputDir: 'test-results/live',
+  // One test changes a delivery that every workspace shares, so it runs when the others are done.
+  projects: [
+    { name: 'live', testIgnore: 'record-change.spec.ts' },
+    { name: 'record change', testMatch: 'record-change.spec.ts', dependencies: ['live'] },
+  ],
   webServer: [
     {
       command: 'uv run --no-sync python live_test_api.py',
