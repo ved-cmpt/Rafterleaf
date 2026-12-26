@@ -1,5 +1,9 @@
-import { Page } from '../ui/Page';
+import { RUNS } from '../domain/runs';
+import { RunScreen } from '../ui/RunScreen';
+import { NotFound } from './NotFound';
 
+/** The question list with the first run open. */
 export function Runs() {
-  return <Page title="AI runs">{null}</Page>;
+  const [first] = RUNS;
+  return first ? <RunScreen run={first} title="AI runs" /> : <NotFound />;
 }
