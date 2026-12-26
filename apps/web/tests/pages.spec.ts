@@ -49,6 +49,8 @@ for (const path of ['/', '/#/overview', '/#/orders', '/#/orders/WO-1042', '/#/ca
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto(path, { waitUntil: 'commit' });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // The fallback differs between devices, so this takes the widest one that is common.
+    await page.addStyleTag({ content: ":root { --text: Verdana, 'DejaVu Sans', sans-serif; --display: var(--text); }" });
     expect(await page.evaluate(() => [...document.fonts].some((f) => f.status === 'loaded'))).toBe(false);
     expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
     if (/WO-1042|no-date/.test(path)) {
