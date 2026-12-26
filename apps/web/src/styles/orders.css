@@ -1,1 +1,70 @@
-/* Styles for the orders screen only. */
+/* The work order list */
+.orders-card { overflow: hidden; }
+.orders-bar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.orders-bar .tabs { padding: 0; border: 0; }
+.orders-tools { display: flex; gap: 8px; margin-left: auto; }
+
+.orders-search { position: relative; display: block; flex: 1; }
+.orders-search .lucide { position: absolute; left: 11px; top: 10px; width: 16px; height: 16px; color: var(--soft); pointer-events: none; }
+
+.orders-tools input,
+.orders-tools select { height: 36px; border: 1px solid #7f9188; border-radius: 9px; background: #fff; font-size: 14px; }
+.orders-tools input { width: 210px; padding: 0 10px 0 34px; }
+.orders-tools input::placeholder { color: var(--soft); opacity: 1; }
+.orders-tools select { padding: 0 8px; }
+
+.orders-table th,
+.orders-table td { text-align: left; padding: 12px 14px; font-weight: 400; border-bottom: 1px solid var(--line); }
+.orders-table thead th { padding: 11px 14px; font-size: 13px; font-weight: 600; color: var(--soft); background: #f8faf9; }
+.orders-table th:first-child { padding-left: 18px; }
+.orders-table tbody tr { position: relative; }
+.orders-table tbody tr:hover { background: var(--hover); }
+.orders-table tbody tr:last-child > * { border-bottom: 0; }
+.orders-table b { display: block; font-weight: 650; }
+.orders-table a span,
+.orders-table small { display: block; color: var(--soft); font-size: 13.5px; }
+
+/* The one link covers its whole row, so a click anywhere opens the order. */
+.orders-table a::after { content: ''; position: absolute; inset: 0; }
+.orders-table a:focus-visible { outline: none; }
+.orders-table a:focus-visible::after { outline: 3px solid var(--blue-mark); outline-offset: -3px; border-radius: 6px; }
+.orders-chips .chip + .chip { margin-left: 6px; }
+.orders-card[aria-busy='true'] .orders-table { opacity: 0.55; }
+
+@media (max-width: 1180px) {
+  .orders-chips .chip + .chip { margin: 6px 0 0; }
+  .orders-chips .chip { display: flex; width: fit-content; }
+}
+
+@media (max-width: 960px) {
+  .orders-tools { margin-left: 0; width: 100%; }
+  .orders-tools input { width: 100%; }
+
+  /* Still read out as the names of the columns. */
+  .orders-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .orders-table,
+  .orders-table tbody { display: block; }
+  .orders-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 8px;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .orders-table tbody tr:last-child { border-bottom: 0; }
+  .orders-table tbody th,
+  .orders-table tbody td { padding: 0; border: 0; }
+  .orders-table tbody th:first-child { flex: 1 1 60%; padding: 0; }
+  .orders-table .wide { display: none; }
+  .orders-planned::before { content: 'Planned '; color: var(--soft); font-size: 13.5px; }
+  .orders-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .orders-chips .chip + .chip { margin: 0; }
+  .orders-no-tag::before { content: 'Equipment'; margin-right: 6px; color: var(--soft); font-size: 13.5px; }
+}
+
+@media (max-width: 480px) {
+  .orders-bar { padding: 12px; }
+  .orders-bar .tabs { gap: 4px; }
+  .orders-bar .tabs button { padding: 0 10px; font-size: 14px; }
+  .orders-bar .tabs button span { margin-left: 2px; }
+}
