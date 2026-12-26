@@ -23,7 +23,7 @@ export function Changes({ before, after }: { before: Compared; after: Compared }
   return (
     <div className="changes">
       <h3>Changes since version {before.number}</h3>
-      {fields.length === 0 && <p className="quiet">Nothing changed yet.</p>}
+      {fields.length === 0 && <p className="quiet">Nothing changed.</p>}
       <dl>
         {fields.map(([label, a, b]) => (
           <div key={label}>

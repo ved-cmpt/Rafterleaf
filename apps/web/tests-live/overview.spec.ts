@@ -32,7 +32,7 @@ test('the counts and rows agree with the weekly report from the API', async ({ p
   for (const id of urgent) await expect(start(page).filter({ hasText: id })).toHaveCount(1);
 
   await counts.getByRole('link', { name: /Needs document review/ }).click();
-  await expect(page).toHaveURL(/#\/live\/report\?group=review$/);
+  await expect(page).toHaveURL(/#\/live\/report\/review$/);
   await expect(page.locator('.deliveries-rows > li')).toHaveCount(report.waitingForReview.count);
 });
 

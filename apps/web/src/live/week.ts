@@ -19,5 +19,4 @@ export async function loadWeek(call: Call, signal: AbortSignal) {
   return { report, facts, followUps };
 }
 
-/** One group of the live report. The route itself takes no group. */
-export const liveReportPath = (group: Group | null) => (group ? `/live/report?group=${group}` : '/live/report');
+export const liveReportPath = (group: Group | null) => (group ? `/live/report/${group}` : '/live/report');

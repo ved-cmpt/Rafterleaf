@@ -1,7 +1,7 @@
+import { useParams } from 'react-router';
 import type { Facts } from '../../domain/brief';
 import type { Group } from '../../domain/report';
 import { GROUP_LABEL } from '../../ui/labels';
-import { useQuery } from '../../ui/query';
 import { ReportView } from '../../ui/ReportView';
 import { timelineRows } from '../../ui/Timeline';
 import { deliveryLine, reviewReason, SHOWN_GROUPS, type WeekRow } from '../../ui/week';
@@ -33,7 +33,7 @@ function rowsOf(group: Group, report: ReportOut, facts: Facts[]): WeekRow[] {
 
 export function LiveReport() {
   const load = useLoad('week', loadWeek);
-  const asked = useQuery('group');
+  const { group: asked } = useParams();
   const { data } = load;
   return (
     <ReportView

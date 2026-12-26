@@ -58,7 +58,7 @@ const router = createHashRouter([
           { path: 'orders', element: <LiveOrders /> },
           { path: 'orders/:id', element: <LiveOrder /> },
           { path: 'cases/:id', element: <LiveCase /> },
-          { path: 'report', element: <LiveReport /> },
+          { path: 'report/:group?', element: <LiveReport /> },
           { path: 'review', element: <LiveReview /> },
           { path: 'history', element: <LiveHistory /> },
         ],
