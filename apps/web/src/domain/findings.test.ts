@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ASSETS, DELIVERIES, DOCUMENTS, NOTES, ORDERS } from '../data/seed';
 import { dayCount, daysBetween, formatDate } from './dates';
-import { STATUS_LABEL } from '../ui/labels';
+import { ORDER_STATUS } from '../ui/labels';
 import { assetKey, currentRevision, orderKey, resolveSource, sourceLabel } from './evidence';
 import { allFindings, findingFor, findOrder, followUpRule } from './findings';
 
@@ -31,7 +31,7 @@ describe('seed records', () => {
     expect(assetKey('P-204')).toBe('P-204@v1:Assets:5');
   });
   it('use only the values the app knows', () => {
-    for (const o of ORDERS) expect(Object.keys(STATUS_LABEL)).toContain(o.status);
+    for (const o of ORDERS) expect(Object.keys(ORDER_STATUS)).toContain(o.status);
     for (const r of [...ORDERS, ...ASSETS]) expect(['A', 'B', 'C']).toContain(r.zone);
     for (const d of DOCUMENTS) expect(['approved', 'draft', 'withdrawn']).toContain(d.approval);
     for (const n of NOTES) expect(ORDERS.some((o) => o.id === n.orderId)).toBe(true);
