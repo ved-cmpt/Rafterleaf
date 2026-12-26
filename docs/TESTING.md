@@ -21,7 +21,7 @@ Each check below is PASS, FAIL or NOT RUN. PASS means the named test or run was 
 | A13 | With the API asleep, slow or down, the website still works | PASS | `apps/web/tests/live-start.spec.ts`, with a stand-in for the API; `apps/web/tests-live/failures.spec.ts`. The hosted service was awake when checked, so a real wake-up from sleep has not been timed |
 | A14 | The site works on a phone with the owner's computer off | NOT RUN | Needs a real phone and the computer switched off. Tests at phone width are not the same thing |
 | A15 | No secrets, private details or paid services | PASS | `npm run scan` covers source and build. Hosting uses free plans, and the model runs on GitHub's standard runners |
-| A16 | Keyboard use, phone layout and automated accessibility checks | PASS | `keyboard.spec.ts`, `pages.spec.ts` and `runs.spec.ts` in `apps/web/tests/`; `screens.spec.ts` and the keyboard test in `apps/web/tests-live/`. Widths are 360, 768, 1024 and 1440 px. No screen reader was used |
+| A16 | Keyboard use, phone layout and automated accessibility checks | PASS | `keyboard.spec.ts`, `frame.spec.ts` and each screen's own file in `apps/web/tests/`; `screens.spec.ts` and the keyboard test in `apps/web/tests-live/`. The whole WO-1042 flow also runs at 390 px. Widths are 360, 390, 768, 1024 and 1440 px. No screen reader was used |
 | A17 | The prompt comparison can be repeated and shows real counts and failures | PASS | Runs for the [development](https://github.com/ved-cmpt/rafterleaf/actions/runs/51754396412) and [held-back](https://github.com/ved-cmpt/rafterleaf/actions/runs/51755667376) cases; `agents/tests/test_evaluation.py`. The held-back cases were run once, on purpose |
 | A18 | Database setup and sample data can be run twice safely | PASS | `test_seeding_twice_changes_nothing` in `server/tests/test_records.py`; `test_migrations_match_the_models_and_can_be_undone` in `server/tests/test_service.py` |
 | A19 | The history cannot be edited and hides protected data | PASS | `test_history_cannot_be_changed_or_deleted` in `server/tests/test_review.py`; `test_refusals_are_recorded_without_the_hidden_record` in `server/tests/test_access.py` |
@@ -29,7 +29,7 @@ Each check below is PASS, FAIL or NOT RUN. PASS means the named test or run was 
 
 ## Checked by hand
 
-The website build from this branch was run once against the hosted API and its database: start a workspace, confirm the tag, submit, approve, leave. The workspace was ready in about five seconds, the approval showed `not_connected`, and leaving deleted the session. Only the page files came from a local build.
+An earlier build of the website, before the redesign, was run once against the hosted API and its database: start a workspace, confirm the tag, submit, approve, leave. The workspace was ready in about five seconds, the approval showed `not_connected`, and leaving deleted the session. Only the page files came from a local build.
 
 ## Not checked
 
