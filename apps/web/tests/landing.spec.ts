@@ -148,3 +148,12 @@ test('the landing page says what is real', async ({ page }) => {
     await expect(page.getByText(answer)).toBeVisible();
   }
 });
+
+test('a page opened from the landing page starts at its top with its heading focused', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'See four recorded AI runs' }).click();
+  await expect(page).toHaveURL(/#\/runs$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});

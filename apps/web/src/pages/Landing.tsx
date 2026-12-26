@@ -20,6 +20,7 @@ import {
   Sparkles,
   type Icon,
 } from '../ui/icons';
+import { leaveFirstPage } from '../ui/Page';
 import { FollowUpPicture, OrderPicture, PICTURE_TEXT, SourcePicture, TimelinePicture } from '../ui/Pictures';
 import { Avatar } from '../ui/Profile';
 import { promptOf, recordedOn } from '../ui/runs';
@@ -100,6 +101,7 @@ export function Landing() {
   const arrived = useNavigationType() !== 'POP';
   useEffect(() => {
     document.title = PRODUCT_NAME;
+    leaveFirstPage();
     if (!arrived) return;
     window.scrollTo({ top: 0, behavior: 'instant' });
     heading.current?.focus({ preventScroll: true });

@@ -265,7 +265,7 @@ button.data-source:hover { background: var(--ever-2); }
   .side { display: none; }
   .top { padding: 0 16px; height: 58px; }
   .top .label { display: none; }
-  .top-me { display: block; }
+  .top-me { display: block; margin-left: auto; }
   .top-me > button { border-radius: 50%; padding: 5px; margin: -5px; }
   .top-me .menu { top: 46px; bottom: auto; left: auto; width: 240px; }
   .page { padding: 20px 16px 96px; }

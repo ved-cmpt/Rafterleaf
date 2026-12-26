@@ -4,6 +4,11 @@ import { StillContext } from './still';
 
 let firstPage = true;
 
+/** The landing page has its own heading, so it says here that the next page is not the first. */
+export const leaveFirstPage = () => {
+  firstPage = false;
+};
+
 /** The page heading. Sets the document title, and takes focus when a page opens inside the app. */
 export function Page({ title, heading, sub, crumb, chip, actions, children }: {
   title: string;
