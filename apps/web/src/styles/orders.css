@@ -67,4 +67,7 @@
   .orders-bar .tabs { gap: 4px; }
   .orders-bar .tabs button { padding: 0 10px; font-size: 14px; }
   .orders-bar .tabs button span { margin-left: 2px; }
+  .orders-tools { flex-wrap: wrap; }
+  .orders-search { flex-basis: 100%; }
+  .orders-tools select { flex: 1; }
 }
