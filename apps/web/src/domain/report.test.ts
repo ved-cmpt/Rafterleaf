@@ -50,7 +50,7 @@ describe('CSV export', () => {
     const lines = reportCsv(GROUPS.flatMap((g) => report[g]), GROUP_LABEL).trimEnd().split('\r\n');
     expect(lines).toHaveLength(6);
     expect(lines[2]).toBe(
-      '"Forecast late","WO-1042","Replace pump seal","PO-318","Pump seal kit","2027-05-17","2027-05-21","not received","4","Delivery expected four days late","PO-318@v1:Deliveries:8"',
+      '"Expected late","WO-1042","Replace pump seal","PO-318","Pump seal kit","2027-05-17","2027-05-21","not received","4","Delivery expected four days late","PO-318@v1:Deliveries:8"',
     );
     expect(lines[3]).toContain('"unknown","not received","unknown"');
   });

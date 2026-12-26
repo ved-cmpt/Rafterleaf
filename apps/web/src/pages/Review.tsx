@@ -1,247 +1,232 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { PEOPLE } from '../data/seed';
+import { CASES } from '../domain/cases';
 import { formatDate } from '../domain/dates';
 import { deliveryKey } from '../domain/evidence';
 import { findOrder } from '../domain/findings';
 import { CHANGED_PO, findDelivery } from '../domain/records';
-import { latestVersion, MAX_TEXT, type DraftVersion, type FollowUp } from '../domain/workflow';
-import { Citation } from '../ui/Citation';
+import { latestVersion, recordChanges, type DraftVersion, type FollowUp } from '../domain/workflow';
+import { Toggle } from '../ui/AnswerCard';
+import { Callout } from '../ui/Chip';
 import { useDemo } from '../ui/demo';
 import { useFocusOnChange } from '../ui/focus';
-import { WithEvidence } from '../ui/Investigation';
-import { Page } from '../ui/Page';
-import { Changes, RecordChanges, VersionSheet } from '../ui/VersionSheet';
+import { CircleCheckBig, CircleQuestion, Flask, TriangleAlert } from '../ui/icons';
+import { useQuery } from '../ui/query';
+import { RecordChanges } from '../ui/Request';
+import { Decision, Reason, ReviewCard, ReviewView, type ReviewItem, type ReviewState } from '../ui/ReviewView';
 
 const { coordinator, supervisor } = PEOPLE;
+const EXAMPLE = CASES.find((c) => c.id === 'delivery-1042')?.orderId ?? '';
 
 /** Two failures a visitor can cause on purpose. */
-function Simulations({ version, loseReply, onLoseReply }: {
+function Problems({ version, loseReply, onLoseReply }: {
   version: DraftVersion;
   loseReply: boolean;
   onLoseReply: (value: boolean) => void;
 }) {
   const { state, act } = useDemo();
-  const heading = useRef<HTMLHeadingElement>(null);
+  const heading = useFocusOnChange(String(state.dateChanged));
   const was = version.delivery.expected;
   const now = findDelivery(CHANGED_PO, true).expected;
   const canChange = version.poNumber === CHANGED_PO && !version.delivery.version && was && now;
   return (
-    <section className="simulate" aria-label="Simulations">
-      <h3 ref={heading} tabIndex={-1}>Simulate a problem</h3>
-      <p>These controls exist only in the built-in demo, not on the live server. Each one causes a problem the review has to catch.</p>
-      {canChange && (
-        <div>
-          <p><strong>The delivery date changes during review.</strong></p>
-          {state.dateChanged ? (
-            <p>
-              Done. {CHANGED_PO} now expects delivery on {formatDate(now)}, but version {version.number} was written for{' '}
-              {formatDate(was)}. Approve version {version.number} to see what happens.
-            </p>
-          ) : (
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                act({ type: 'change_date' });
-                heading.current?.focus();
-              }}
-            >
-              Simulate: move {CHANGED_PO} from {formatDate(was)} to {formatDate(now)}
-            </button>
-          )}
-        </div>
-      )}
-      <label className="check">
-        <input type="checkbox" checked={loseReply} onChange={(e) => onLoseReply(e.target.checked)} />
-        <span><strong>Simulate: lose the reply after approval.</strong> The follow-up is saved, but no confirmation comes back.</span>
-      </label>
-    </section>
+    <Toggle icon={Flask} label="Try a problem">
+      <div className="review-problems">
+        <p>Simulations for this demo only, not on the live server. The review has to catch each one.</p>
+        {canChange && (
+          <section>
+            <h3 ref={heading} tabIndex={-1}>{state.dateChanged ? 'The delivery date changed' : 'Change the delivery date'}</h3>
+            {state.dateChanged ? (
+              <p>
+                {CHANGED_PO} now expects delivery on {formatDate(now)}, but version {version.number} says {formatDate(was)}.
+                Approve version {version.number} to see what happens.
+              </p>
+            ) : (
+              <button type="button" className="btn small" onClick={() => act({ type: 'change_date' })}>
+                Move {CHANGED_PO} from {formatDate(was)} to {formatDate(now)}
+              </button>
+            )}
+          </section>
+        )}
+        <label>
+          <input type="checkbox" checked={loseReply} onChange={(e) => onLoseReply(e.target.checked)} />
+          <span><b>Lose the reply after approval</b><small>The follow-up is saved, but no confirmation comes back.</small></span>
+        </label>
+      </div>
+    </Toggle>
   );
 }
 
-function DecisionForm({ orderId, version }: { orderId: string; version: DraftVersion }) {
+function Decide({ orderId, version }: { orderId: string; version: DraftVersion }) {
   const { state, act } = useDemo();
-  const [mode, setMode] = useState<'approve' | 'return' | null>(null);
   const [reason, setReason] = useState('');
   const [loseReply, setLoseReply] = useState(false);
-  const reasonId = useId();
-  const panel = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (mode) panel.current?.focus();
-  }, [mode]);
+  const { number } = version;
 
   if (state.role !== 'supervisor') {
     return (
-      <div className="actions">
-        <p className="flag red">{coordinator.name} wrote this follow-up, so {coordinator.name} cannot decide on it.</p>
-        <button type="button" className="btn" onClick={() => act({ type: 'switch_role', role: 'supervisor' })}>
-          Switch to {supervisor.name}
-        </button>
+      <div className="act">
+        <ContinueAsReviewer />
+        <p>{coordinator.name} wrote this follow-up, so {coordinator.name} cannot decide on it.</p>
       </div>
     );
   }
-
-  const cancel = <button type="button" className="btn" onClick={() => setMode(null)}>Cancel</button>;
   return (
-    <div className="decide">
-      {mode === null && (
-        <div className="actions">
-          <button type="button" className="btn primary" onClick={() => setMode('approve')}>Approve</button>
-          <button type="button" className="btn" onClick={() => setMode('return')}>Return with a reason</button>
-        </div>
-      )}
-      {mode === 'approve' && (
-        <div className="confirm">
-          <h3 ref={panel} tabIndex={-1}>Approve version {version.number}?</h3>
-          <p>
-            This records one fictional internal follow-up for {version.poNumber} and {version.equipmentTag}. It does not
-            contact a supplier or authorize any work.
-          </p>
-          <div className="actions">
-            <button type="button" className="btn primary" onClick={() => act({ type: 'approve', orderId, version: version.number, loseReply })}>
-              Approve version {version.number}
-            </button>
-            {cancel}
-          </div>
-        </div>
-      )}
-      {mode === 'return' && (
-        <form
-          className="confirm"
-          onSubmit={(e) => {
-            e.preventDefault();
-            act({ type: 'return', orderId, version: version.number, reason });
-          }}
-        >
-          <h3 ref={panel} tabIndex={-1}>Return version {version.number}</h3>
-          <label className="field" htmlFor={reasonId}>What should {coordinator.name} change?</label>
-          <textarea id={reasonId} rows={3} maxLength={MAX_TEXT} value={reason} onChange={(e) => setReason(e.target.value)} />
-          <div className="actions">
-            <button type="submit" className="btn primary">Return version {version.number}</button>
-            {cancel}
-          </div>
-        </form>
-      )}
-      {state.error && <p className="flag red" role="alert">{state.error}</p>}
-      <Simulations version={version} loseReply={loseReply} onLoseReply={setLoseReply} />
-    </div>
+    <Decision
+      version={version}
+      author={coordinator.name}
+      reason={reason}
+      onReason={setReason}
+      error={state.error}
+      onApprove={() => act({ type: 'approve', orderId, version: number, loseReply })}
+      onReturn={() => act({ type: 'return', orderId, version: number, reason })}
+    >
+      <Problems version={version} loseReply={loseReply} onLoseReply={setLoseReply} />
+    </Decision>
   );
 }
 
-function ReviewItem({ followUp }: { followUp: FollowUp }) {
-  const { state, act } = useDemo();
-  const heading = useFocusOnChange(followUp.state);
-  const version = latestVersion(followUp);
-  const lead = version?.sources[1];
-  if (!version || !lead) return null;
-  const previous = followUp.versions.at(-2);
-  const decision = followUp.decisions.at(-1);
-  const wasReturned = decision?.outcome === 'returned' && decision.version === version.number;
-  const { orderId } = followUp;
-  const toCoordinator = () => {
-    if (state.role !== 'coordinator') act({ type: 'switch_role', role: 'coordinator' });
-  };
-  const sources =
-    followUp.state === 'outdated'
-      ? [...version.sources, deliveryKey(findDelivery(version.poNumber, state.dateChanged))]
-      : version.sources;
-
+function ContinueAsReviewer() {
+  const { act } = useDemo();
   return (
-    <WithEvidence
-      sources={sources}
-      initial={lead}
-      level="h3"
-      main={(open, selected) => (
-        <section className="follow-up">
-          <h2 ref={heading} tabIndex={-1}>
-            {followUp.state === 'approved' && `Approved: ${orderId}, version ${version.number}`}
-            {(followUp.state === 'returned' || followUp.state === 'draft') &&
-              `${wasReturned ? 'Returned' : 'Out of date'}: ${orderId}, version ${version.number}`}
-            {followUp.state === 'outdated' && `Not approved: ${orderId}, version ${version.number} is out of date`}
-            {followUp.state === 'unconfirmed' && `No reply: ${orderId}, version ${version.number}`}
-            {followUp.state === 'submitted' && `${orderId} ${findOrder(orderId)?.title}, version ${version.number}`}
-          </h2>
-          {followUp.state === 'approved' && (
-            <>
-              {followUp.attempts > 1 && (
-                <p>
-                  Attempt {followUp.attempts} found the follow-up from attempt 1 already saved. No second one was created.
-                </p>
-              )}
-              <p>Follow-up <strong>{followUp.recordId}</strong> is recorded in this demo. Nobody was contacted and no work was authorized.</p>
-            </>
-          )}
-          {followUp.state === 'outdated' && (
-            <>
-              <p className="reason">
-                {version.poNumber} changed after {coordinator.name} submitted this version, so the approval was refused.
-                {' '}{coordinator.name} has to prepare a new version from the current row.
-              </p>
-              <RecordChanges version={version} dateChanged={state.dateChanged} />
-            </>
-          )}
-          {followUp.state === 'unconfirmed' && (
-            <>
-              <p className="reason">
-                Version {version.number} was approved, but no reply came back (simulated). The follow-up may or may not be
-                saved. Retrying checks for a saved one before it creates anything.
-              </p>
-              {state.role === 'supervisor' ? (
-                <button type="button" className="btn primary" onClick={() => act({ type: 'retry', orderId })}>Retry the save</button>
-              ) : (
-                <button type="button" className="btn" onClick={() => act({ type: 'switch_role', role: 'supervisor' })}>
-                  Switch to {supervisor.name} to retry
-                </button>
-              )}
-            </>
-          )}
-          {(followUp.state === 'returned' || followUp.state === 'draft') && wasReturned && (
-            <p className="reason"><strong>Reason:</strong> {decision.reason}</p>
-          )}
-          {followUp.state === 'submitted' && <p>Prepared by {coordinator.name}. Check it against the evidence, then decide.</p>}
-          <VersionSheet orderId={orderId} version={version} />
-          <p className="cites">
-            {sources.map((key) => <Citation key={key} source={key} open={open} selected={selected} />)}
-          </p>
-          {previous && <Changes before={previous} after={version} />}
-          {followUp.state === 'submitted' && <DecisionForm key={version.number} orderId={orderId} version={version} />}
-          {followUp.state === 'approved' && (
-            <div className="actions"><Link className="btn primary" to="/history">See the history</Link></div>
-          )}
-          {(followUp.state === 'returned' || followUp.state === 'outdated') && (
-            <div className="actions">
-              <Link
-                className="btn primary"
-                to={`/orders/${orderId}`}
-                onClick={toCoordinator}
-              >
-                {followUp.state === 'outdated'
-                  ? `Switch to ${coordinator.name} and prepare version ${version.number + 1}`
-                  : `Switch to ${coordinator.name} and revise`}
-              </Link>
-            </div>
-          )}
-        </section>
-      )}
-    />
+    <button type="button" className="btn primary" onClick={() => act({ type: 'switch_role', role: 'supervisor' })}>
+      Continue as {supervisor.name}
+    </button>
   );
+}
+
+/** What happened to this version, in the words of the demo. */
+function Note({ followUp, version, shown }: { followUp: FollowUp; version: DraftVersion; shown: ReviewState }) {
+  const { state } = useDemo();
+  switch (shown) {
+    case 'approved':
+      return (
+        <Callout tone="green" icon={CircleCheckBig}>
+          {followUp.attempts > 1 && (
+            <p>Attempt {followUp.attempts} found the follow-up from attempt 1 already saved. No second one was created.</p>
+          )}
+          <p>Follow-up <strong>{followUp.recordId}</strong> is recorded in this demo. Nobody was contacted and no work was authorized.</p>
+        </Callout>
+      );
+    case 'outdated':
+      return (
+        <>
+          <Callout tone="red" icon={TriangleAlert}>
+            <p>
+              {version.poNumber} changed after {coordinator.name} submitted this version, so the approval was refused.
+              {' '}{coordinator.name} has to prepare a new version from the current row.
+            </p>
+          </Callout>
+          <RecordChanges version={version} dateChanged={state.dateChanged} />
+        </>
+      );
+    case 'unconfirmed':
+      return (
+        <Callout tone="amber" icon={CircleQuestion}>
+          <p>Version {version.number} was approved, but no reply came back (simulated). The follow-up may or may not be saved.</p>
+          <p>Retrying checks for a saved one before it creates anything.</p>
+        </Callout>
+      );
+    case 'returned':
+      return <Reason>{followUp.decisions.at(-1)?.reason}</Reason>;
+    case 'submitted':
+      return null;
+  }
+}
+
+function Next({ followUp, version, shown }: { followUp: FollowUp; version: DraftVersion; shown: ReviewState }) {
+  const { state, act } = useDemo();
+  const { orderId } = followUp;
+  if (followUp.state === 'draft') {
+    return (
+      <div className="act">
+        <Link className="btn" to={`/orders/${orderId}`}>Open {orderId}</Link>
+        <p>{coordinator.name} is writing version {version.number + 1}.</p>
+      </div>
+    );
+  }
+  switch (shown) {
+    case 'submitted':
+      return <Decide key={version.number} orderId={orderId} version={version} />;
+    case 'approved':
+      return <div className="act"><Link className="btn primary" to="/history">See the history</Link></div>;
+    case 'unconfirmed':
+      return (
+        <div className="act">
+          {state.role === 'supervisor'
+            ? <button type="button" className="btn primary" onClick={() => act({ type: 'retry', orderId })}>Retry the save</button>
+            : <><ContinueAsReviewer /><p>Only {supervisor.name} can retry the save.</p></>}
+        </div>
+      );
+    case 'returned':
+    case 'outdated':
+      return (
+        <div className="act">
+          <Link
+            className="btn primary"
+            to={`/orders/${orderId}`}
+            onClick={() => {
+              if (state.role !== 'coordinator') act({ type: 'switch_role', role: 'coordinator' });
+            }}
+          >
+            Continue as {coordinator.name} and {shown === 'outdated' ? `prepare version ${version.number + 1}` : 'revise'}
+          </Link>
+        </div>
+      );
+  }
+}
+
+/** A draft for a new version leaves the last one as it was decided. */
+function shownState({ state, versions, decisions }: FollowUp): ReviewState {
+  if (state !== 'draft' && state !== 'needs_input') return state;
+  const last = decisions.at(-1);
+  return last?.outcome === 'returned' && last.version === versions.length ? 'returned' : 'outdated';
 }
 
 export function Review() {
   const { state } = useDemo();
-  const items = Object.values(state.followUps)
-    .filter((f) => f.versions.length > 0)
-    .sort((a, b) => Number(b.state === 'submitted') - Number(a.state === 'submitted'));
+  const asked = useQuery('order');
+  const entries = Object.values(state.followUps).flatMap((followUp) => {
+    const version = latestVersion(followUp);
+    if (!version) return [];
+    const { orderId } = followUp;
+    const changes = recordChanges(version, state.dateChanged);
+    const item: ReviewItem = {
+      orderId,
+      state: shownState(followUp),
+      version,
+      previous: followUp.versions.at(-2) ?? null,
+      author: coordinator,
+      orderTag: findOrder(orderId)?.equipmentTag ?? null,
+      changes,
+      changedSources: changes.length > 0 ? [deliveryKey(findDelivery(version.poNumber, state.dateChanged))] : [],
+    };
+    return [{ item, followUp, version }];
+  });
   return (
-    <Page title="Review" heading="Supervisor review" intro={`${supervisor.name} decides on follow-ups that ${coordinator.name} submits. The two roles are simulated in your browser.`}>
-      {items.length === 0 && (
-        <div className="empty">
-          <p>Nothing has been submitted yet. Follow-ups start from a work order.</p>
-          <Link className="btn primary" to="/orders/WO-1042">Open WO-1042</Link>
-        </div>
-      )}
-      {items.map((f) => <ReviewItem key={f.orderId} followUp={f} />)}
-    </Page>
+    <ReviewView
+      items={entries.map((e) => e.item)}
+      asked={asked}
+      roles="The two roles are simulated in your browser."
+      example={EXAMPLE}
+      people={{ author: coordinator.name, decider: supervisor.name }}
+    >
+      {(item) => {
+        const entry = entries.find((e) => e.item === item);
+        if (!entry) return null;
+        const { followUp, version } = entry;
+        return (
+          <ReviewCard
+            key={item.orderId}
+            item={item}
+            canDecide={state.role === 'supervisor'}
+            note={<Note followUp={followUp} version={version} shown={item.state} />}
+          >
+            <Next followUp={followUp} version={version} shown={item.state} />
+          </ReviewCard>
+        );
+      }}
+    </ReviewView>
   );
 }

@@ -1,0 +1,165 @@
+:root {
+  --ever: #0c3b2a;
+  --ever-2: #14503a;
+  --ever-3: #1d6549;
+  --leaf: #0f7a4b;
+  --leaf-dark: #0b6039;
+  --mint: #a9e8c6;
+  --canvas: #f1f5f2;
+  --card: #fff;
+  --ink: #10201a;
+  --soft: #4b5d55;
+  --line: #d9e2dc;
+  --line-2: #b9c7bf;
+  --hover: #f7faf8;
+
+  /* Status colours: text, background and mark. Always used with an icon and words. */
+  --red: #b3261e;
+  --red-bg: #fde7e4;
+  --red-mark: #dc4a3d;
+  --amber: #7d4b00;
+  --amber-bg: #ffefc9;
+  --amber-mark: #e39a12;
+  --blue: #1c52b0;
+  --blue-bg: #e3ecfd;
+  --blue-mark: #3b74dd;
+  --green: #0b6039;
+  --green-bg: #d9f3e4;
+  --green-mark: #1b9a60;
+  --grey: #40514a;
+  --grey-bg: #e7ede9;
+
+  --display: 'Red Hat Display Variable', system-ui, sans-serif;
+  --text: 'Red Hat Text Variable', system-ui, sans-serif;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font: 400 15px/1.5 var(--text);
+  color: var(--ink);
+  background: var(--canvas);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset, legend {
+  margin: 0;
+  padding: 0;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+i {
+  font-style: normal;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--display);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+button, input, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+p a:not(.btn), dd a:not(.btn), li p a:not(.btn), .link {
+  color: var(--leaf-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+code {
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue-mark);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Headings and the main area take focus from code, not from the Tab key. */
+main:focus-visible,
+h1:focus-visible,
+h2:focus-visible,
+h3:focus-visible {
+  outline-width: 2px;
+  outline-offset: 4px;
+}
+
+.lucide {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke-width: 2;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

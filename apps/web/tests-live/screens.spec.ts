@@ -1,25 +1,36 @@
 import type { Page } from '@playwright/test';
-import { draftWithTag, expect, fitsAndIsAccessible, heading, press, savedToken, startLive, submitAndReview, test } from './fixtures';
-
-const open = async (page: Page, link: string) => page.getByRole('link', { name: link, exact: true }).click();
+import { draftWithTag, expect, fitsAndIsAccessible, heading, label, nav, press, savedToken, startLive, submitAndReview, test } from './fixtures';
 
 const SCREENS: Record<string, (page: Page, api: string) => Promise<unknown>> = {
-  'work orders': startLive,
+  overview: startLive,
+  'work orders': async (page) => {
+    await startLive(page);
+    await nav(page, 'Work orders').click();
+    await expect(page.locator('tbody tr')).toHaveCount(10);
+  },
+  'an order without a tag': async (page) => {
+    await startLive(page);
+    await page.goto('/#/live/orders/WO-1042');
+    await expect(page.getByRole('radio', { name: /P-204/ })).toBeVisible();
+  },
   'an order with a draft': async (page) => {
     await startLive(page);
-    await open(page, 'WO-1042');
-    await press(page, 'Draft a follow-up');
-    await expect(page.getByRole('radio', { name: /P-204/ })).toBeVisible();
+    await draftWithTag(page);
   },
   'an order with a clause open': async (page) => {
     await startLive(page);
-    await open(page, 'WO-1048');
-    await expect(page.getByText('Revision 2 is also in effect.')).toBeVisible();
+    await page.goto('/#/live/orders/WO-1048');
+    await expect(page.getByText('Revision 2 is also in effect')).toBeVisible();
+  },
+  'a question': async (page) => {
+    await startLive(page);
+    await page.goto('/#/live/cases/revision-rc07');
+    await expect(page.getByRole('region', { name: 'Source record' })).toBeVisible();
   },
   'a review to decide on': async (page) => {
     await startLive(page);
     await submitAndReview(page);
-    await press(page, 'Return with a reason');
+    await press(page, 'Send back');
   },
   'an approved follow-up': async (page) => {
     await startLive(page);
@@ -30,13 +41,13 @@ const SCREENS: Record<string, (page: Page, api: string) => Promise<unknown>> = {
   },
   history: async (page) => {
     await startLive(page);
-    await open(page, 'History');
-    await expect(page.getByText('started the workspace')).toBeVisible();
+    await nav(page, 'History').click();
+    await expect(page.getByText(/started the workspace/)).toBeVisible();
   },
-  report: async (page) => {
+  deliveries: async (page) => {
     await startLive(page);
-    await open(page, 'Report');
-    await expect(page.locator('.number')).toHaveCount(4);
+    await nav(page, 'Deliveries').click();
+    await expect(page.getByRole('main').locator('a[href="#/live/orders/WO-1042"]').first()).toBeVisible();
   },
   'an ended workspace with typed text': async (page, api) => {
     await startLive(page);
@@ -45,6 +56,7 @@ const SCREENS: Record<string, (page: Page, api: string) => Promise<unknown>> = {
     await page.request.delete(`${api}/api/v1/session`, { headers: { Authorization: `Bearer ${await savedToken(page)}` } });
     await press(page, 'Save draft');
     await expect(page.getByRole('alert')).toBeVisible();
+    await expect(label(page)).toHaveText('Live server, this workspace has ended');
   },
 };
 
@@ -53,7 +65,7 @@ for (const [name, show] of Object.entries(SCREENS)) {
     await show(page, api);
     await fitsAndIsAccessible(page);
     if (process.env.SHOTS) {
-      for (const width of [360, 1440]) {
+      for (const width of [390, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         await page.screenshot({ path: `${process.env.SHOTS}/live-${name.replaceAll(' ', '-')}-${width}.png`, fullPage: true });
       }

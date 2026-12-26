@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { draftWithTag, expect, heading, press, savedToken, startLive, strip, submitAndReview, test } from './fixtures';
+import { draftWithTag, expect, heading, label, nav, press, savedToken, startLive, submitAndReview, test } from './fixtures';
 
 const TYPED = 'Please name the carrier for PO-318 and give the arrival time.';
 const request = (page: Page) => page.getByLabel('Request to receiving');
@@ -34,13 +34,14 @@ test('an expired session keeps the typed text through a new workspace', async ({
   await page.request.delete(`${api}/api/v1/session`, { headers: { Authorization: `Bearer ${await savedToken(page)}` } });
   await press(page, 'Save draft');
   await expect(page.getByRole('alert')).toContainText('This live workspace has ended.');
-  await expect(strip(page)).toContainText('this workspace has ended');
+  await expect(label(page)).toContainText('this workspace has ended');
   await expect(request(page)).toHaveValue(TYPED);
 
   await press(page, 'Start a new live workspace');
-  await expect(strip(page)).toContainText('expires in 2 hours');
+  await expect(label(page)).toContainText('expires in 2 hours');
   await expect(page.getByRole('region', { name: 'Text that was not saved' }).getByRole('textbox')).toHaveValue(TYPED);
-  await press(page, 'Draft a follow-up');
+  await page.getByRole('radio', { name: /P-204/ }).check();
+  await press(page, 'Confirm P-204');
   await expect(request(page)).toHaveValue(TYPED);
   await press(page, 'Save draft');
   await expect(page.getByText('Your text is not saved on the server yet.')).toHaveCount(0);
@@ -51,10 +52,11 @@ test('an expired session keeps the typed text through a new workspace', async ({
 test('an expired session can go back to the built-in demo with the typed text', async ({ page, api }) => {
   await typed(page);
   await page.request.delete(`${api}/api/v1/session`, { headers: { Authorization: `Bearer ${await savedToken(page)}` } });
-  await press(page, 'Submit version 1 for review');
+  await press(page, 'Submit for approval');
   await press(page, 'Return to the built-in demo');
-  await expect(page.getByText('Guided demo · Sample responses')).toBeVisible();
-  await expect(heading(page, 'WO-1042 Replace pump seal')).toBeVisible();
+  await expect(label(page)).toContainText('Sample responses');
+  await expect(heading(page, 'Replace pump seal')).toBeVisible();
+  await expect(page).toHaveURL(/#\/orders\/WO-1042$/);
   await expect(page.getByRole('region', { name: 'Text that was not saved' }).getByRole('textbox')).toHaveValue(TYPED);
   await press(page, 'Discard');
   await expect(page.getByRole('region', { name: 'Text that was not saved' })).toHaveCount(0);
@@ -69,7 +71,7 @@ test('409: a change from another tab is loaded and the typed text stays', async 
   expect(other.status()).toBe(200);
   await press(page, 'Save draft');
   await expect(page.getByRole('alert')).toContainText('This follow-up changed since you opened it.');
-  await expect(page.locator('.follow-up .fields')).toContainText('P-205');
+  await expect(page.locator('.request').first()).toContainText('P-205');
   await expect(request(page)).toHaveValue(TYPED);
   await press(page, 'Save draft');
   await expect(page.getByText('Your text is not saved on the server yet.')).toHaveCount(0);
@@ -96,18 +98,18 @@ for (const [status, code, wait, says] of [
 test('losing the network while returning a follow-up keeps the reason', async ({ page, context }) => {
   await startLive(page);
   await submitAndReview(page);
-  await press(page, 'Return with a reason');
+  await press(page, 'Send back');
   await page.getByLabel('What should Alex change?').fill('Name the carrier.');
   await context.setOffline(true);
-  await press(page, 'Return version 1');
+  await press(page, 'Send version 1 back');
   await expect(page.getByRole('alert')).toContainText('This device is offline.');
   await expect(page.getByLabel('What should Alex change?')).toHaveValue('Name the carrier.');
   await context.setOffline(false);
-  await press(page, 'Return version 1');
-  await expect(heading(page, 'Returned: WO-1042, version 1')).toBeVisible();
+  await press(page, 'Send version 1 back');
+  await expect(heading(page, 'Sent back: WO-1042, version 1')).toBeVisible();
 });
 
-test('a lost reply shows what the server really saved', async ({ page }) => {
+test('a lost reply shows what the server really saved', async ({ page, api }) => {
   await startLive(page);
   await submitAndReview(page);
   await press(page, 'Approve');
@@ -118,21 +120,23 @@ test('a lost reply shows what the server really saved', async ({ page }) => {
   });
   await press(page, 'Approve version 1');
   await expect(heading(page, 'Approved: WO-1042, version 1')).toBeVisible();
-  await expect(page.getByText('FU-1042')).toHaveCount(1);
+  const token = await savedToken(page);
+  const saved = await page.request.get(`${api}/api/v1/follow-ups/WO-1042`, { headers: { Authorization: `Bearer ${token}` } });
+  expect(await saved.json()).toMatchObject({ state: 'approved', recordId: 'FU-1042' });
 });
 
 test('a server that falls asleep during work is explained, and a page can be tried again', async ({ page }) => {
   await startLive(page);
   await page.route('**/api/v1/reports/weekly', () => undefined);
-  await page.getByRole('link', { name: 'Report', exact: true }).click();
+  await nav(page, 'Deliveries').click();
   await expect(page.getByText('Loading from the live server.')).toBeVisible();
   await expect(page.getByText('Still waiting for the live server. It may have gone to sleep')).toBeVisible();
   await page.unroute('**/api/v1/reports/weekly');
-  await page.getByRole('link', { name: 'History' }).click();
+  await nav(page, 'History').click();
   await refuse(page, '**/api/v1/reports/weekly', 503, 'unavailable', 'x', 5);
-  await page.getByRole('link', { name: 'Report', exact: true }).click();
+  await nav(page, 'Deliveries').click();
   await expect(page.getByRole('alert')).toContainText('cannot reach its database');
   await page.unroute('**/api/v1/reports/weekly');
   await press(page, 'Try again');
-  await expect(page.locator('.report-live tbody tr')).toHaveCount(4);
+  await expect(page.getByRole('main').locator('a[href="#/live/orders/WO-1042"]').first()).toBeVisible();
 });

@@ -1,10 +1,17 @@
 import { use } from 'react';
 import type { SourceKey } from '../domain/evidence';
 import { EvidenceContext } from './evidence';
-import type { OpenSource } from './Investigation';
 
-export function Citation({ source, open, selected }: { source: SourceKey; open: OpenSource; selected: SourceKey }) {
-  const label = use(EvidenceContext).label(source);
+export type OpenSource = (key: SourceKey, from: HTMLElement) => void;
+
+export interface Sourcing {
+  open: OpenSource;
+  selected: SourceKey;
+}
+
+/** The button that opens the record behind a statement. */
+export function Citation({ source, open, selected, iconOnly = false }: Sourcing & { source: SourceKey; iconOnly?: boolean }) {
+  const { icon: IconOf, tab, label } = use(EvidenceContext).head(source);
   return (
     <button
       type="button"
@@ -13,7 +20,12 @@ export function Citation({ source, open, selected }: { source: SourceKey; open: 
       aria-pressed={source === selected}
       onClick={(e) => open(source, e.currentTarget)}
     >
-      {label}
+      <IconOf />
+      {!iconOnly && tab}
     </button>
   );
+}
+
+export function Citations({ sources, ...sourcing }: Sourcing & { sources: SourceKey[] }) {
+  return <div className="cites">{sources.map((key) => <Citation key={key} source={key} {...sourcing} />)}</div>;
 }

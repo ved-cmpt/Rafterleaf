@@ -1,36 +1,28 @@
 import type { SourceKey } from '../domain/evidence';
 import { formatFullDate } from '../domain/dates';
 import { ASSET_SHEET, DELIVERY_SHEET, NotePaper, ORDER_SHEET, Paper, Sheet, type SheetKind } from '../ui/records';
-import type { AssetOut, ClauseOut, DeliveryOut, DocumentOut, EvidenceOut, NoteOut, OrderOut, RevisionOut } from './api-types';
+import { Standing, type OtherRevision } from '../ui/Standing';
+import type { AssetOut, ClauseOut, DeliveryOut, DocumentOut, EvidenceOut, NoteOut, OrderOut } from './api-types';
 import { useLoad } from './live';
 import { LoadStatus } from './Status';
 
-function standing({ approval, effective, isCurrent }: RevisionOut, contested: boolean): string {
-  if (approval === 'draft') return 'Draft, not approved';
-  if (approval === 'withdrawn') return 'Withdrawn';
-  const since = effective ? formatFullDate(effective) : 'no date';
-  if (!isCurrent) return `Approved, with an effective date of ${since}`;
-  return contested ? `Approved, in effect since ${since}` : `Current, in effect since ${since}`;
-}
-
 function Clause({ clause, document }: { clause: ClauseOut; document: DocumentOut }) {
   const contested = document.status === 'conflict';
-  const cited = document.revisions.find((r) => r.revision === clause.revision);
-  if (!cited) return null;
+  const states = document.revisions.map((r): OtherRevision => ({
+    revision: r.revision,
+    state: r.isCurrent ? (contested ? 'contested' : 'current') : r.approval === 'approved' ? 'replaced' : r.approval,
+    since: r.effective && formatFullDate(r.effective),
+    // Only a replaced revision needs a reason. A draft already says what it is.
+    why: !r.isCurrent && r.approval === 'approved' ? (r.notUsedBecause?.replace(/\.$/, '') ?? null) : null,
+    text: r.clauses.find((c) => c.number === clause.number)?.text ?? null,
+  }));
+  const cited = states.find((r) => r.revision === clause.revision);
+  const page = document.revisions.find((r) => r.revision === clause.revision);
+  if (!cited || !page) return null;
   return (
     <>
-      <Paper document={{ ...clause, clauses: cited.clauses }} clause={clause} />
-      <p className="source-note">{standing(cited, contested)}. {cited.notUsedBecause}</p>
-      {document.revisions.filter((r) => r !== cited).map((r) => {
-        const same = r.clauses.find((c) => c.number === clause.number);
-        const use = !r.isCurrent ? 'was not used' : contested ? 'is also in effect' : 'is the one in use';
-        return (
-          <div key={r.revision} className="older">
-            <p><strong>Revision {r.revision} {use}.</strong> {r.notUsedBecause ?? `${standing(r, contested)}.`}</p>
-            {same && <p>Its clause {same.number} {r.isCurrent ? 'says' : 'said'}: <q>{same.text}</q></p>}
-          </div>
-        );
-      })}
+      <Paper document={{ ...clause, clauses: page.clauses }} clause={clause} />
+      <Standing cited={cited} others={states.filter((r) => r !== cited)} />
     </>
   );
 }

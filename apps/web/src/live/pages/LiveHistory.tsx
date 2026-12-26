@@ -1,35 +1,45 @@
-import { Link } from 'react-router';
+import type { Tone } from '../../domain/brief';
 import { labelFromKey } from '../../domain/evidence';
-import { formatInstant } from '../../domain/dates';
+import { HistoryView } from '../../ui/HistoryView';
+import { Check, CircleQuestion, CircleX, Clock, PenLine, RotateCcw, Send, Tag, TriangleAlert, Truck, UserRound, type Icon } from '../../ui/icons';
 import { Page } from '../../ui/Page';
 import type { EventOut } from '../api-types';
-import { useLoad, useWorkspace } from '../live';
+import { useLoad, useWorkspace, type Call } from '../live';
 import { LoadStatus } from '../Status';
 
-/** What was done, and the same thing as an attempt that was refused. */
-const ACTION: Record<string, [done: string, attempt: string]> = {
-  start_demo: ['started the workspace', 'start the workspace'],
-  switch_persona: ['switched person', 'switch person'],
-  start_follow_up: ['started a follow-up draft', 'start a follow-up draft'],
-  confirm_tag: ['confirmed the equipment tag', 'confirm the equipment tag'],
-  edit_request: ['saved the request', 'save the request'],
-  edit_follow_up: ['edited the draft', 'edit the draft'],
-  submit_follow_up: ['submitted', 'submit the follow-up'],
-  revise_follow_up: ['started', 'start a new version'],
-  approve_follow_up: ['approved', 'approve the follow-up'],
-  return_follow_up: ['returned', 'return the follow-up'],
-  decide_follow_up: ['decided on the follow-up', 'decide on the follow-up'],
-  deliver_follow_up: ['passed on the follow-up', 'pass on the follow-up'],
-  retry_delivery: ['asked for another delivery try', 'ask for another delivery try'],
-};
-
-function sentence({ action, result, version }: EventOut) {
-  const [done, attempt] = ACTION[action] ?? [action.replaceAll('_', ' '), action.replaceAll('_', ' ')];
-  if (result !== 'accepted') return `tried to ${attempt} and ${result === 'refused' ? 'was refused' : 'it failed'}`;
-  return version ? `${done} version ${version}` : done;
+interface Kind {
+  done: string;
+  /** The same thing as an attempt that was refused. */
+  attempt: string;
+  tone: Tone;
+  icon: Icon;
 }
 
-async function everyPage(call: ReturnType<typeof useWorkspace>['call'], signal: AbortSignal) {
+const KINDS: Record<string, Kind> = {
+  start_demo: { done: 'started the workspace', attempt: 'start the workspace', tone: 'grey', icon: UserRound },
+  switch_persona: { done: 'switched person', attempt: 'switch person', tone: 'grey', icon: UserRound },
+  start_follow_up: { done: 'started a follow-up draft', attempt: 'start a follow-up draft', tone: 'grey', icon: PenLine },
+  confirm_tag: { done: 'confirmed the equipment tag', attempt: 'confirm the equipment tag', tone: 'green', icon: Tag },
+  edit_request: { done: 'saved the request', attempt: 'save the request', tone: 'grey', icon: PenLine },
+  edit_follow_up: { done: 'edited the draft', attempt: 'edit the draft', tone: 'grey', icon: PenLine },
+  submit_follow_up: { done: 'submitted', attempt: 'submit the follow-up', tone: 'blue', icon: Send },
+  revise_follow_up: { done: 'started', attempt: 'start a new version', tone: 'grey', icon: PenLine },
+  approve_follow_up: { done: 'approved', attempt: 'approve the follow-up', tone: 'green', icon: Check },
+  return_follow_up: { done: 'returned', attempt: 'return the follow-up', tone: 'amber', icon: RotateCcw },
+  decide_follow_up: { done: 'decided on the follow-up', attempt: 'decide on the follow-up', tone: 'blue', icon: CircleQuestion },
+  deliver_follow_up: { done: 'passed on the follow-up', attempt: 'pass on the follow-up', tone: 'green', icon: Truck },
+  retry_delivery: { done: 'asked for another delivery try', attempt: 'ask for another delivery try', tone: 'grey', icon: RotateCcw },
+};
+
+function lookOf({ action, result, version }: EventOut): { did: string; tone: Tone; icon: Icon } {
+  const words = action.replaceAll('_', ' ');
+  const { done, attempt, tone, icon } = KINDS[action] ?? { done: words, attempt: words, tone: 'grey', icon: Clock };
+  if (result === 'refused') return { did: `tried to ${attempt} and was refused`, tone: 'red', icon: CircleX };
+  if (result === 'failed') return { did: `tried to ${attempt} and it failed`, tone: 'red', icon: TriangleAlert };
+  return { did: version ? `${done} version ${version}` : done, tone, icon };
+}
+
+async function everyPage(call: Call, signal: AbortSignal) {
   const items: EventOut[] = [];
   let cursor: string | null = null;
   do {
@@ -48,23 +58,19 @@ export function LiveHistory() {
       ? `${persona.name} sees their own steps and every step on follow-ups they started.`
       : `${persona.name}, the ${persona.role}, sees every step in this workspace.`;
   return (
-    <Page title="History" intro={`Saved in the database as it happens, and never edited. Times are on the simulated clock. ${scope}`}>
+    <Page title="History" sub={`Every step is kept until the workspace ends, and cannot be edited. ${scope}`}>
       <LoadStatus load={load} />
       {load.data && (
-        <ol className="history">
-          {load.data.map((e) => (
-            <li key={e.sequence}>
-              <time dateTime={e.at}>{formatInstant(e.at)}</time>
-              <div>
-                <p>
-                  <strong>{e.actor}</strong> {sentence(e)}
-                  {e.orderId && <> on <Link to={`/live/orders/${e.orderId}`}>{e.orderId}</Link></>}
-                </p>
-                {e.detail && <p className="sub">{labelFromKey(e.detail)}</p>}
-              </div>
-            </li>
-          ))}
-        </ol>
+        <HistoryView
+          steps={load.data.map((e) => ({
+            id: e.sequence,
+            at: e.at,
+            actor: e.actor,
+            orderId: e.orderId,
+            detail: e.detail && labelFromKey(e.detail),
+            ...lookOf(e),
+          }))}
+        />
       )}
     </Page>
   );

@@ -1,0 +1,48 @@
+.review-picker { margin-bottom: 16px; padding: 8px; border-bottom: 1px solid var(--line); }
+.review-picker button { min-height: 40px; }
+.review-picker button span { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; vertical-align: middle; }
+.review-picker .lucide { width: 14px; height: 14px; }
+
+.review-card > header { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+.review-card > header > div { flex: 1; min-width: 0; }
+.review-card > header h2 { font: 650 16px/1.4 var(--text); letter-spacing: 0; }
+.review-card > header p { color: var(--soft); }
+.review-card > header a { white-space: nowrap; }
+
+.review-checks { margin-bottom: 14px; }
+.review-checks li { display: flex; gap: 10px; align-items: center; min-height: 40px; padding: 4px 0; font-weight: 500; }
+.review-checks li > .lucide { color: var(--green-mark); }
+.review-checks li > span { flex: 1; min-width: 0; }
+.review-checks .failed > span,
+.review-checks .failed > .lucide { color: var(--red); }
+
+.review-confirm { border-top: 1px solid var(--line); padding-top: 16px; }
+.review-confirm h3 { font-size: 17px; }
+.review-confirm > p { margin: 5px 0 14px; color: var(--soft); max-width: 68ch; }
+.review-confirm .field { margin-top: 12px; }
+.review-confirm textarea { margin-bottom: 14px; }
+.review-decide > .quiet { margin-top: 12px; }
+
+.review-decide .toggle { margin: 20px -22px -20px; }
+.review-problems { display: grid; gap: 14px; padding: 12px 0 4px 26px; }
+.review-problems > p,
+.review-problems section p { color: var(--soft); font-size: 14px; }
+.review-problems h3 { font: 650 15px/1.5 var(--text); letter-spacing: 0; margin-bottom: 6px; }
+.review-problems label { display: flex; gap: 10px; align-items: flex-start; }
+.review-problems input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--leaf); flex: none; }
+.review-problems b { font-weight: 650; }
+.review-problems small { display: block; color: var(--soft); font-size: 14px; }
+
+@media (max-width: 960px) {
+  .review-card.card.pad { padding: 18px 16px; }
+  .review-decide .toggle { margin: 18px -16px -18px; }
+  .review-problems { padding-left: 0; }
+}
+
+@media (max-width: 480px) {
+  .review-card > header { flex-wrap: wrap; }
+  .review-card > header > div { flex-basis: calc(100% - 44px); }
+  .review-card > header > .chip { margin-left: 44px; }
+  .review-checks li { flex-wrap: wrap; }
+  .review-checks .cites { width: 100%; padding-left: 28px; justify-content: flex-start; }
+}

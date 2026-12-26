@@ -14,6 +14,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   const [startProblem, setStartProblem] = useState<Problem | null>(null);
   const [texts, setTexts] = useState<Texts>(readTexts);
   const [exitTo, setExitTo] = useState('/live');
+  const [changes, setChanges] = useState(0);
   const waking = useRef<AbortController | null>(null);
 
   const value = useMemo((): Live => {
@@ -30,7 +31,9 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     const callLive: Live['call'] = async (route, options) => {
       if (!saved || ended) throw new Problem('expired', 'This live workspace has ended.');
       try {
-        return await call(saved.token, route, options);
+        const reply = await call(saved.token, route, options);
+        if (!route.startsWith('GET ')) setChanges((n) => n + 1);
+        return reply;
       } catch (error) {
         if (error instanceof Problem && error.kind === 'expired') {
           if (readSession()?.token === saved.token) writeSession(null);
@@ -76,6 +79,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         store(null);
       },
       call: callLive,
+      changes,
       switchTo: async (personId) => {
         const session = await callLive('PUT /session/persona', { body: { personId } });
         if (saved) store({ token: saved.token, session });
@@ -89,7 +93,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
           return next;
         }),
     };
-  }, [saved, endedToken, wakingSince, startProblem, texts, exitTo]);
+  }, [saved, endedToken, wakingSince, startProblem, texts, exitTo, changes]);
 
   return <LiveContext value={value}>{children}</LiveContext>;
 }

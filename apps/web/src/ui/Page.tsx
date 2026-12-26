@@ -1,31 +1,49 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { use, useEffect, useRef, type ReactNode } from 'react';
 import { PRODUCT_NAME } from '../product';
+import { StillContext } from './still';
 
 let firstPage = true;
 
-/** Sets the document title and moves focus to the heading after in-app navigation. */
-export function Page({ title, heading, intro, children }: {
+/** The landing page has its own heading, so it says here that the next page is not the first. */
+export const leaveFirstPage = () => {
+  firstPage = false;
+};
+
+/** The page heading. Sets the document title, and takes focus when a page opens inside the app. */
+export function Page({ title, heading, sub, crumb, chip, actions, children }: {
   title: string;
   heading?: ReactNode;
-  intro?: ReactNode;
+  sub?: ReactNode;
+  crumb?: ReactNode;
+  chip?: ReactNode;
+  actions?: ReactNode;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLHeadingElement>(null);
+  const still = use(StillContext);
   useEffect(() => {
-    document.title = `${title} · ${PRODUCT_NAME}`;
+    if (!still) document.title = `${title} · ${PRODUCT_NAME}`;
+  }, [title, still]);
+  useEffect(() => {
+    if (still) return;
     if (firstPage) {
       firstPage = false;
       return;
     }
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     ref.current?.focus({ preventScroll: true });
-  }, [title]);
+  }, [still]);
 
   return (
     <>
+      {crumb && <nav className="crumb" aria-label="Breadcrumb">{crumb}</nav>}
       <header className="page-head">
-        <h1 ref={ref} tabIndex={-1}>{heading ?? title}</h1>
-        {intro && <p className="intro">{intro}</p>}
+        <div>
+          <h1 ref={ref} tabIndex={-1}>{heading ?? title}</h1>
+          {sub && <p>{sub}</p>}
+        </div>
+        {chip}
+        {actions && <div className="end">{actions}</div>}
       </header>
       {children}
     </>

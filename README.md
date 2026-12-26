@@ -10,7 +10,9 @@ A work order is stuck. The reason is spread over a purchase order, a field note 
 | Recorded AI runs | https://rafterleaf.onrender.com/#/runs |
 | API | https://rafterleaf-api.onrender.com/health/live (sleeps when idle, so the first answer can take about a minute) |
 
-![Work order WO-1042: the answer on the left, and the purchase order row behind it on the right](docs/images/work-order.png)
+![Work order WO-1042: the short answer and its findings on the left, and the purchase order row behind it on the right](docs/images/work-order.png)
+
+**Try it:** [open the demo](https://rafterleaf.onrender.com/#/overview). The overview lists what needs attention first. Open the late pump seal kit, confirm the equipment tag, send the request, then switch to the supervisor and decide. It takes about two minutes. `Ctrl K` finds any work order.
 
 ## What is real, recorded and simulated
 
@@ -21,7 +23,7 @@ A work order is stuck. The reason is spread over a purchase order, a field note 
 | Live server | **Real.** A Python API with a PostgreSQL database. Each visitor gets a separate workspace for two hours. The server decides what each person may do. It runs no AI model. |
 | Records | **Fictional.** Ten work orders, eight deliveries, nine assets, six field notes and six document revisions. Nobody is ever contacted. |
 
-Four guided cases show four kinds of result: a missing detail, an answer from the current revision, two instructions that disagree, and a date no record gives.
+Four guided questions show four kinds of result: a missing detail, an answer from the current revision, two instructions that disagree, and a date no record gives.
 
 ![A recorded AI run with its failed check](docs/images/ai-run.png)
 
@@ -30,7 +32,7 @@ Four guided cases show four kinds of result: a missing detail, an answer from th
 ```mermaid
 flowchart LR
   V[Visitor] --> W[Website<br/>React, Render static site]
-  W -- "only after choosing<br/>Use the live server" --> A[API<br/>FastAPI, Render]
+  W -- "only after choosing<br/>Go live" --> A[API<br/>FastAPI, Render]
   A --> D[(PostgreSQL<br/>Neon)]
   subgraph GitHub runners only
     C[Coordinator<br/>Semantic Kernel] -- MCP --> R[Record tools]
@@ -105,4 +107,4 @@ Version 1, the shorter prompt, was kept. The gap is one case, so it shows that v
 
 ## Licence
 
-MIT. The bundled Archivo typeface is under the SIL Open Font License 1.1.
+MIT. The bundled Red Hat Display and Red Hat Text typefaces are under the SIL Open Font License 1.1, and the Lucide icons are under the ISC License.

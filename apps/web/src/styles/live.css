@@ -1,0 +1,10 @@
+/* States of the live server that can appear on any live page. */
+.kept { margin-top: 16px; }
+.kept h2 { font-size: 17px; }
+.kept > p { color: var(--soft); margin: 3px 0 12px; }
+.kept .act { margin-top: 10px; }
+.live-start { max-width: 720px; }
+.live-start .btn { margin-top: 4px; }
+.live-start ul { margin-top: 18px; display: grid; gap: 10px; }
+.live-start li { display: flex; gap: 10px; }
+.live-start li .lucide { color: var(--green-mark); margin-top: 2px; }
