@@ -147,7 +147,7 @@ test('a deep link survives a refresh', async ({ page }) => {
   await openOrder(page, 'WO-1044');
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Install valve actuator');
-  await expect(page).toHaveTitle(/^Install valve actuator/);
+  await expect(page).toHaveTitle('WO-1044 Install valve actuator · Rafterleaf');
 });
 
 test('an unknown order shows the not-found page', async ({ page }) => {

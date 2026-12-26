@@ -10,13 +10,6 @@ for (const [name, path] of [['live server', '/#/live'], ['not found', '/#/orders
   });
 }
 
-test('a deep link survives a refresh', async ({ page }) => {
-  await page.goto('/#/orders/WO-1044');
-  await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Install valve actuator');
-  await expect(page).toHaveTitle(/WO-1044/);
-});
-
 test('every link inside the demo leads to a real page', async ({ page }) => {
   const seen = new Set<string>();
   const waiting = ['#/overview'];
